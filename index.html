@@ -128,7 +128,6 @@
 
   .badge-can { background: rgba(74, 222, 128, 0.15); color: var(--success); padding: 4px 8px; border-radius: 6px; font-size: 11px; font-weight: 700; display: inline-block; margin-bottom: 8px; }
   .badge-need { background: rgba(245, 158, 11, 0.15); color: var(--warning); padding: 4px 8px; border-radius: 6px; font-size: 11px; font-weight: 700; display: inline-block; margin-bottom: 8px; }
-  .missing-text { font-size: 12px; color: var(--warning); margin-top: 8px; }
 
   /* Список покупок */
   .shopping-list { list-style: none; }
@@ -233,43 +232,54 @@
 </div>
 
 <script>
-// ============ БАЗА РЕЦЕПТОВ ============
+// ============ МАКСИМАЛЬНАЯ БАЗА РЕЦЕПТОВ ============
 const RECIPES = [
-  {
-    id: 'omlet', name: 'Омлет с овощами', desc: 'Быстрый завтрак.',
-    ingredients: [['яйца', 'Яйцо куриное SPAR, 10 шт', 109.90, 2], ['помидоры', 'Томат черри, 250 г', 109.90, 0.3], ['масло', 'Масло растительное', 99.90, 0.1]],
-    macros: '250 ккал, 14г белка', price: 40
-  },
-  {
-    id: 'grechka', name: 'Гречка с грудкой', desc: 'Сытный обед.',
-    ingredients: [['гречка', 'Крупа гречневая, 800 г', 89.90, 0.15], ['курица', 'Грудка куриная, 1 кг', 350.00, 0.15]],
-    macros: '350 ккал, 35г белка', price: 64
-  },
-  {
-    id: 'tvorog', name: 'Творог с бананом', desc: 'Перекус без готовки.',
-    ingredients: [['творог', 'Творог Простоквашино, 200 г', 39.90, 1], ['банан', 'Банан', 89.90, 1]],
-    macros: '300 ккал, 20г белка', price: 85
-  },
-  {
-    id: 'soup', name: 'Суп из капусты', desc: 'Лёгкий суп.',
-    ingredients: [['капуста', 'Капуста, 1 кг', 39.90, 0.2], ['картошка', 'Картофель, 1 кг', 49.90, 2], ['морковь', 'Морковь, 1 кг', 39.90, 1], ['лук', 'Лук, 1 кг', 39.90, 1]],
-    macros: '150 ккал, 5г белка', price: 30
-  },
-  {
-    id: 'rice', name: 'Рис с минтаем', desc: 'Полезный ужин.',
-    ingredients: [['рис', 'Рис, 800 г', 99.90, 0.15], ['минтай', 'Минтай, 1 кг', 199.90, 0.2]],
-    macros: '300 ккал, 25г белка', price: 55
-  },
-  {
-    id: 'salad', name: 'Салат из капусты', desc: 'Витаминный гарнир.',
-    ingredients: [['капуста', 'Капуста, 1 кг', 39.90, 0.15], ['морковь', 'Морковь, 1 кг', 39.90, 1], ['масло', 'Масло растительное', 99.90, 0.1]],
-    macros: '100 ккал, 2г белка', price: 20
-  },
-  {
-    id: 'pasta', name: 'Макароны с сосисками', desc: 'Простой ужин.',
-    ingredients: [['макароны', 'Макароны Makfa, 400 г', 44.90, 0.5], ['сосиски', 'Сосиски Вязанка, 330 г', 139.90, 0.6]],
-    macros: '450 ккал, 20г белка', price: 66
-  }
+  // Завтраки
+  { id: 'omlet', name: 'Омлет с овощами', desc: 'Быстрый завтрак за 5 минут.', ingredients: [['яйца', 'Яйцо куриное SPAR, 10 шт', 109.90, 2], ['помидоры', 'Томат черри, 250 г', 109.90, 0.3], ['масло', 'Масло растительное', 99.90, 0.1]], macros: '250 ккал', price: 40 },
+  { id: 'syrniki', name: 'Сырники', desc: 'Домашний творожный завтрак.', ingredients: [['творог', 'Творог Простоквашино, 200 г', 39.90, 1], ['яйца', 'Яйцо куриное SPAR, 10 шт', 109.90, 1], ['мука', 'Мука пшеничная, 2 кг', 89.90, 0.1], ['масло', 'Масло растительное', 99.90, 0.1]], macros: '320 ккал', price: 65 },
+  { id: 'ovsyanaya', name: 'Овсянка с бананом', desc: 'Полезная каша на воде.', ingredients: [['овсянка', 'Хлопья овсяные, 500 г', 79.90, 0.1], ['банан', 'Банан', 89.90, 1]], macros: '200 ккал', price: 25 },
+  { id: 'bliny', name: 'Блины', desc: 'Тонкие блины на молоке.', ingredients: [['мука', 'Мука пшеничная, 2 кг', 89.90, 0.2], ['молоко', 'Молоко Простоквашино, 900 мл', 89.90, 0.5], ['яйца', 'Яйцо куриное SPAR, 10 шт', 109.90, 1], ['масло', 'Масло растительное', 99.90, 0.1]], macros: '250 ккал', price: 45 },
+
+  // Обеды / Ужины
+  { id: 'grechka', name: 'Гречка с грудкой', desc: 'Сытный обед, идеально для спорта.', ingredients: [['гречка', 'Крупа гречневая, 800 г', 89.90, 0.15], ['курица', 'Грудка куриная, 1 кг', 350.00, 0.15]], macros: '350 ккал', price: 64 },
+  { id: 'pasta', name: 'Макароны с сосисками', desc: 'Простой и быстрый ужин.', ingredients: [['макароны', 'Макароны Makfa, 400 г', 44.90, 0.5], ['сосиски', 'Сосиски Вязанка, 330 г', 139.90, 0.6]], macros: '450 ккал', price: 66 },
+  { id: 'rice', name: 'Рис с минтаем', desc: 'Полезный ужин, богатый белком.', ingredients: [['рис', 'Рис, 800 г', 99.90, 0.15], ['минтай', 'Минтай, 1 кг', 199.90, 0.2]], macros: '300 ккал', price: 55 },
+  { id: 'kartoshka', name: 'Жареная картошка с луком', desc: 'Классика на ужин.', ingredients: [['картошка', 'Картофель, 1 кг', 49.90, 0.5], ['лук', 'Лук, 1 кг', 39.90, 1], ['масло', 'Масло растительное', 99.90, 0.2]], macros: '300 ккал', price: 35 },
+  { id: 'kurinaya_pech', name: 'Куриные бедра в духовке', desc: 'Запеченные бедра с приправами.', ingredients: [['курица', 'Бедра куриные, 1 кг', 280.00, 0.5], ['картошка', 'Картофель, 1 кг', 49.90, 0.3]], macros: '400 ккал', price: 90 },
+  { id: 'plov', name: 'Плов с курицей', desc: 'Вкусный домашний плов.', ingredients: [['рис', 'Рис, 800 г', 99.90, 0.2], ['курица', 'Курица, 1 кг', 300.00, 0.3], ['морковь', 'Морковь, 1 кг', 39.90, 2], ['лук', 'Лук, 1 кг', 39.90, 1]], macros: '450 ккал', price: 85 },
+  { id: 'kotleti', name: 'Котлеты с пюре', desc: 'Домашние котлеты.', ingredients: [['фарш', 'Фарш свино-говяжий, 500 г', 250.00, 1], ['яйца', 'Яйцо куриное SPAR, 10 шт', 109.90, 1], ['картошка', 'Картофель, 1 кг', 49.90, 0.5], ['молоко', 'Молоко Простоквашино, 900 мл', 89.90, 0.2]], macros: '500 ккал', price: 120 },
+  { id: 'makaron_po_flotski', name: 'Макароны по-флотски', desc: 'Макароны с фаршем.', ingredients: [['макароны', 'Макароны Makfa, 400 г', 44.90, 0.5], ['фарш', 'Фарш свино-говяжий, 500 г', 250.00, 0.5], ['лук', 'Лук, 1 кг', 39.90, 1]], macros: '420 ккал', price: 85 },
+  { id: 'tushenaya_kapusta', name: 'Тушеная капуста с сосисками', desc: 'Бюджетное и сытное блюдо.', ingredients: [['капуста', 'Капуста, 1 кг', 39.90, 0.5], ['сосиски', 'Сосиски Вязанка, 330 г', 139.90, 0.5], ['лук', 'Лук, 1 кг', 39.90, 1]], macros: '220 ккал', price: 60 },
+
+  // Супы и салаты
+  { id: 'soup', name: 'Суп из капусты', desc: 'Лёгкий и дешёвый суп.', ingredients: [['капуста', 'Капуста, 1 кг', 39.90, 0.2], ['картошка', 'Картофель, 1 кг', 49.90, 2], ['морковь', 'Морковь, 1 кг', 39.90, 1], ['лук', 'Лук, 1 кг', 39.90, 1]], macros: '150 ккал', price: 30 },
+  { id: 'borsh', name: 'Борщ', desc: 'Наваристый красный суп.', ingredients: [['свекла', 'Свекла, 1 кг', 45.00, 1], ['капуста', 'Капуста, 1 кг', 39.90, 0.3], ['картошка', 'Картофель, 1 кг', 49.90, 2], ['морковь', 'Морковь, 1 кг', 39.90, 1], ['лук', 'Лук, 1 кг', 39.90, 1]], macros: '180 ккал', price: 50 },
+  { id: 'salad', name: 'Салат из капусты', desc: 'Витаминный гарнир.', ingredients: [['капуста', 'Капуста, 1 кг', 39.90, 0.15], ['морковь', 'Морковь, 1 кг', 39.90, 1], ['масло', 'Масло растительное', 99.90, 0.1]], macros: '100 ккал', price: 20 },
+  { id: 'vinegret', name: 'Винегрет', desc: 'Классический овощной салат.', ingredients: [['свекла', 'Свекла, 1 кг', 45.00, 1], ['картошка', 'Картофель, 1 кг', 49.90, 0.3], ['морковь', 'Морковь, 1 кг', 39.90, 1], ['огурец', 'Огурцы соленые', 89.90, 0.5]], macros: '130 ккал', price: 40 },
+  { id: 'grech_salat', name: 'Салат с курицей и огурцом', desc: 'Белковый салат.', ingredients: [['курица', 'Грудка куриная, 1 кг', 350.00, 0.2], ['огурец', 'Огурцы свежие, 500 г', 79.90, 1], ['салат', 'Листья салата', 89.90, 0.5]], macros: '200 ккал', price: 70 },
+
+  // Перекусы
+  { id: 'tvorog', name: 'Творог с бананом', desc: 'Перекус без готовки.', ingredients: [['творог', 'Творог Простоквашино, 200 г', 39.90, 1], ['банан', 'Банан', 89.90, 1]], macros: '300 ккал', price: 85 },
+  { id: 'yaichnoy_salat', name: 'Салат из яиц и сыра', desc: 'Быстрый и сытный перекус.', ingredients: [['яйца', 'Яйцо куриное SPAR, 10 шт', 109.90, 2], ['сыр', 'Сыр Российский, 200 г', 189.90, 0.5], ['майонез', 'Майонез, 400 г', 99.90, 0.1]], macros: '280 ккал', price: 60 },
+  { id: 'buterbrod', name: 'Бутерброд с колбасой и сыром', desc: 'Быстрый перекус.', ingredients: [['хлеб', 'Хлеб белый, 400 г', 45.00, 0.2], ['колбаса', 'Колбаса вареная, 400 г', 180.00, 0.2], ['сыр', 'Сыр Российский, 200 г', 189.90, 0.2]], macros: '350 ккал', price: 50 },
+
+  // Гарниры
+  { id: 'pure', name: 'Картофельное пюре', desc: 'Классический гарнир.', ingredients: [['картошка', 'Картофель, 1 кг', 49.90, 0.5], ['молоко', 'Молоко Простоквашино, 900 мл', 89.90, 0.2], ['масло', 'Масло сливочное, 180 г', 139.90, 0.1]], macros: '200 ккал', price: 45 },
+  { id: 'makaron_syr', name: 'Макароны с сыром', desc: 'Быстрый гарнир.', ingredients: [['макароны', 'Макароны Makfa, 400 г', 44.90, 0.5], ['сыр', 'Сыр Российский, 200 г', 189.90, 0.2], ['масло', 'Масло сливочное, 180 г', 139.90, 0.1]], macros: '380 ккал', price: 55 },
+  { id: 'grechka_maslo', name: 'Гречка с маслом', desc: 'Простой гарнир.', ingredients: [['гречка', 'Крупа гречневая, 800 г', 89.90, 0.2], ['масло', 'Масло сливочное, 180 г', 139.90, 0.1]], macros: '250 ккал', price: 30 },
+  { id: 'ovosh_zapek', name: 'Запеченные овощи', desc: 'Полезный гарнир.', ingredients: [['кабачок', 'Кабачки, 1 кг', 89.90, 0.5], ['баклажан', 'Баклажаны, 1 кг', 99.90, 0.5], ['помидоры', 'Томаты, 500 г', 89.90, 0.5]], macros: '120 ккал', price: 70 },
+
+  // Супы (доп)
+  { id: 'kur_soup', name: 'Куриный суп с лапшой', desc: 'Легкий и сытный бульон.', ingredients: [['курица', 'Курица, 1 кг', 300.00, 0.3], ['макароны', 'Лапша, 400 г', 44.90, 0.2], ['морковь', 'Морковь, 1 кг', 39.90, 1]], macros: '200 ккал', price: 80 },
+  { id: 'grib_soup', name: 'Грибной суп', desc: 'Ароматный суп с шампиньонами.', ingredients: [['грибы', 'Шампиньоны, 500 г', 149.90, 0.5], ['картошка', 'Картофель, 1 кг', 49.90, 2], ['лук', 'Лук, 1 кг', 39.90, 1]], macros: '140 ккал', price: 60 },
+  
+  // Салаты (доп)
+  { id: 'grech_salat2', name: 'Греческий салат', desc: 'Свежий салат с сыром.', ingredients: [['огурец', 'Огурцы свежие, 500 г', 79.90, 1], ['помидоры', 'Томаты, 500 г', 89.90, 1], ['сыр', 'Сыр Фета, 200 г', 199.90, 0.5], ['салат', 'Листья салата', 89.90, 0.5]], macros: '180 ккал', price: 100 },
+  { id: 'morkov_salat', name: 'Морковь по-корейски', desc: 'Острая закуска.', ingredients: [['морковь', 'Морковь, 1 кг', 39.90, 0.3], ['чеснок', 'Чеснок, 1 уп.', 39.90, 0.1], ['масло', 'Масло растительное', 99.90, 0.1]], macros: '150 ккал', price: 25 },
+  
+  // Десерты
+  { id: 'sharlotka', name: 'Шарлотка с яблоками', desc: 'Простой яблочный пирог.', ingredients: [['яблоко', 'Яблоки, 1 кг', 89.90, 0.3], ['яйца', 'Яйцо куриное SPAR, 10 шт', 109.90, 3], ['мука', 'Мука пшеничная, 2 кг', 89.90, 0.2], ['сахар', 'Сахар, 1 кг', 59.90, 0.2]], macros: '250 ккал', price: 70 },
+  { id: 'banan_smoothie', name: 'Банановый смузи', desc: 'Быстрый и вкусный напиток.', ingredients: [['банан', 'Банан', 89.90, 1], ['молоко', 'Молоко Простоквашино, 900 мл', 89.90, 0.2]], macros: '150 ккал', price: 30 }
 ];
 
 // ============ ЛОГИКА ============
@@ -352,7 +362,6 @@ function addFridgeItem() {
   const text = input.value.trim().toLowerCase();
   if (!text) return;
   
-  // Разбиваем по запятой, чтобы можно было ввести сразу несколько
   const items = text.split(',').map(i => i.trim()).filter(Boolean);
   items.forEach(item => {
     if (!fridge.includes(item)) fridge.push(item);
@@ -370,13 +379,11 @@ function removeFridgeItem(item) {
 }
 
 function renderFridge() {
-  // 1. Отрисовка чипсов (что уже есть)
   const chipsContainer = document.getElementById('fridgeChips');
   chipsContainer.innerHTML = fridge.map(item => `
     <div class="chip">${item} <span onclick="removeFridgeItem('${item}')">✕</span></div>
   `).join('');
 
-  // 2. Подбор рецептов
   const container = document.getElementById('fridgeRecipes');
   container.innerHTML = '';
 
@@ -390,10 +397,7 @@ function renderFridge() {
 
   RECIPES.forEach(recipe => {
     const missing = [];
-    
-    // Проверяем каждый ингредиент рецепта
     recipe.ingredients.forEach(([name]) => {
-      // Ищем, есть ли продукт в холодильнике (по частичному совпадению)
       const hasIt = fridge.some(f => name.includes(f) || f.includes(name) || name.split(' ').some(word => f.includes(word)));
       if (!hasIt) missing.push(name);
     });
@@ -405,7 +409,6 @@ function renderFridge() {
     }
   });
 
-  // Сначала те, что можно приготовить
   if (canCook.length > 0) {
     container.innerHTML += `<h3 style="font-size:14px; color:var(--text-muted); margin: 16px 0 8px 4px; text-transform:uppercase;">Можно готовить сейчас</h3>`;
     canCook.forEach((item, index) => {
@@ -423,7 +426,6 @@ function renderFridge() {
     });
   }
 
-  // Потом те, где нужно докупить
   if (needBuy.length > 0) {
     container.innerHTML += `<h3 style="font-size:14px; color:var(--text-muted); margin: 24px 0 8px 4px; text-transform:uppercase;">Нужно докупить</h3>`;
     needBuy.forEach((item, index) => {
@@ -446,7 +448,7 @@ function renderFridge() {
 function renderRecipes() {
   const container = document.getElementById('recipesList');
   container.innerHTML = RECIPES.map((r, index) => `
-    <div class="recipe-card animate-in" style="animation-delay: ${index * 0.05}s" onclick="openModalForRecipe('${r.id}')">
+    <div class="recipe-card animate-in" style="animation-delay: ${index * 0.02}s" onclick="openModalForRecipe('${r.id}')">
       <div class="recipe-name">${r.name}</div>
       <div class="recipe-desc">${r.desc}</div>
       <div class="recipe-meta">
@@ -557,6 +559,8 @@ function renderShoppingList() {
         if (unit === 'г' && packName.includes('400')) multiplier = qty / 400;
         else if (unit === 'г' && packName.includes('800')) multiplier = qty / 800;
         else if (unit === 'г' && packName.includes('330')) multiplier = qty / 330; 
+        else if (unit === 'г' && packName.includes('500')) multiplier = qty / 500; 
+        else if (unit === 'г' && packName.includes('900')) multiplier = qty / 900; 
         else if (unit === 'шт' && packName.includes('10')) multiplier = qty / 10; 
         else multiplier = qty; 
         
@@ -579,7 +583,7 @@ function renderShoppingList() {
     
     const li = document.createElement('li');
     li.className = 'shopping-item animate-in';
-    li.style.animationDelay = (index * 0.05) + 's';
+    li.style.animationDelay = (index * 0.02) + 's';
     const id = 'shop_' + Math.random().toString(36).substr(2, 9);
     
     li.innerHTML = `
