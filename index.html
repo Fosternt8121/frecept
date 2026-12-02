@@ -1,0 +1,581 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Меню">
+<meta name="theme-color" content="#09090b">
+<title>Меню и Покупки</title>
+<link rel="manifest" href="manifest.json">
+<style>
+  /* --- БАЗА И ПЕРЕМЕННЫЕ --- */
+  :root {
+    --bg: #09090b;
+    --bg-gradient: radial-gradient(circle at top left, #1c1c22, #09090b);
+    --card-bg: rgba(28, 28, 34, 0.7);
+    --card-border: rgba(255, 255, 255, 0.08);
+    --text: #ffffff;
+    --text-muted: #8b8b93;
+    --accent: #3b82f6;
+    --accent-gradient: linear-gradient(135deg, #2563eb, #3b82f6);
+    --success: #4ade80;
+    --warning: #f59e0b;
+    --danger: #fca5a5;
+    --radius-lg: 20px;
+    --radius-md: 14px;
+    --radius-sm: 10px;
+  }
+
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; margin: 0; padding: 0; }
+  html, body { height: 100%; overscroll-behavior: none; }
+  
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", sans-serif;
+    background: var(--bg-gradient);
+    color: var(--text);
+    /* Safe Area для iPhone */
+    padding: max(env(safe-area-inset-top), 16px) 16px calc(max(env(safe-area-inset-bottom), 16px) + 80px);
+    user-select: none; -webkit-user-select: none; font-size: 16px;
+    -webkit-font-smoothing: antialiased;
+    min-height: 100vh;
+  }
+
+  h1 { font-size: 26px; font-weight: 800; letter-spacing: -0.5px; }
+  
+  /* --- АНИМАЦИИ --- */
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+  @keyframes slideUp { from { transform: translateY(100%); } to { transform: translateY(0); } }
+
+  .animate-in { animation: fadeIn 0.4s cubic-bezier(0.2, 0.9, 0.3, 1) forwards; }
+
+  /* --- ШАПКА --- */
+  .header { margin-bottom: 20px; }
+  .subtitle { font-size: 13px; color: var(--text-muted); margin-top: 4px; font-weight: 500; }
+
+  /* --- ТАБЫ --- */
+  .tabs { 
+    display: flex; gap: 4px; margin-bottom: 20px; 
+    background: rgba(28, 28, 34, 0.6); padding: 4px; 
+    border-radius: 16px; border: 1px solid var(--card-border);
+    backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+  }
+  .tab { 
+    flex: 1; padding: 12px; border-radius: 12px; border: none; 
+    background: transparent; color: var(--text-muted); 
+    font-size: 14px; font-weight: 600; cursor: pointer; 
+    transition: all 0.3s ease;
+  }
+  .tab.active { background: var(--accent); color: #fff; box-shadow: 0 4px 12px rgba(37,99,235,0.3); }
+
+  /* --- СЕКЦИИ --- */
+  .section { display: none; }
+  .section.active { display: block; animation: fadeIn 0.3s ease; }
+
+  /* --- КАРТОЧКИ --- */
+  .glass-card { 
+    background: var(--card-bg); border-radius: var(--radius-lg); 
+    padding: 16px; margin-bottom: 16px; border: 1px solid var(--card-border);
+    backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.2);
+  }
+  
+  /* --- ПЛАН НА НЕДЕЛЮ --- */
+  .day-row { margin-bottom: 16px; }
+  .day-title { 
+    font-size: 13px; color: var(--text-muted); margin-bottom: 8px; 
+    font-weight: 700; text-transform: uppercase; letter-spacing: 1px;
+    padding-left: 4px;
+  }
+  .day-slots { display: flex; flex-direction: column; gap: 8px; }
+  
+  .slot { 
+    background: rgba(255, 255, 255, 0.04); border-radius: var(--radius-md); 
+    padding: 14px 16px; display: flex; justify-content: space-between; align-items: center; 
+    cursor: pointer; border: 1px solid transparent; 
+    transition: all 0.2s ease;
+  }
+  .slot:active { transform: scale(0.97); background: rgba(255, 255, 255, 0.08); }
+  .slot.empty { border: 1px dashed rgba(255, 255, 255, 0.15); color: var(--text-muted); background: transparent; }
+  
+  .slot .meal-type { font-size: 11px; color: var(--text-muted); margin-bottom: 4px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; }
+  .slot .meal-name { font-size: 15px; font-weight: 600; color: var(--text); }
+  .slot.empty .meal-name { color: var(--text-muted); font-weight: 500; }
+  
+  .meal-remove { 
+    color: var(--danger); font-size: 18px; padding: 4px 8px; 
+    border-radius: 8px; background: rgba(252, 165, 165, 0.1);
+    transition: background 0.2s;
+  }
+  .meal-remove:active { background: rgba(252, 165, 165, 0.2); }
+
+  /* --- РЕЦЕПТЫ --- */
+  .recipe-card { 
+    background: var(--card-bg); border-radius: var(--radius-lg); 
+    padding: 18px; margin-bottom: 12px; border: 1px solid var(--card-border); 
+    cursor: pointer; backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
+    transition: all 0.2s ease; position: relative; overflow: hidden;
+  }
+  .recipe-card:active { transform: scale(0.98); background: rgba(255, 255, 255, 0.05); }
+  .recipe-name { font-size: 17px; font-weight: 700; margin-bottom: 6px; }
+  .recipe-desc { font-size: 13px; color: var(--text-muted); margin-bottom: 12px; line-height: 1.5; }
+  .recipe-meta { display: flex; justify-content: space-between; font-size: 12px; font-weight: 600; }
+  .recipe-macros { color: var(--success); }
+  .recipe-price { color: var(--warning); }
+
+  /* --- СПИСОК ПОКУПОК --- */
+  .shopping-list { list-style: none; }
+  .shopping-item { 
+    display: flex; align-items: flex-start; padding: 14px 0; 
+    border-bottom: 1px solid var(--card-border); gap: 12px; 
+    transition: all 0.3s ease;
+  }
+  .shopping-item:last-child { border-bottom: none; }
+  .shopping-item input[type="checkbox"] { 
+    width: 24px; height: 24px; accent-color: var(--accent); 
+    cursor: pointer; margin-top: 2px; border-radius: 6px;
+  }
+  .shopping-item label { flex: 1; font-size: 15px; cursor: pointer; line-height: 1.4; font-weight: 500; }
+  .shopping-item.checked label { text-decoration: line-through; color: var(--text-muted); }
+  .shopping-brand { font-size: 11px; color: var(--text-muted); display: block; margin-top: 4px; font-weight: 400; }
+  .shopping-qty { font-size: 13px; color: var(--warning); margin-left: 6px; font-weight: 700; }
+  
+  .total-price { 
+    margin-top: 20px; text-align: right; font-size: 18px; 
+    font-weight: 800; color: var(--warning);
+    padding-top: 16px; border-top: 1px solid var(--card-border);
+  }
+
+  /* --- МОДАЛКА --- */
+  .modal-bg {
+    position: fixed; inset: 0; background: rgba(0,0,0,0.8);
+    display: none; align-items: flex-end; z-index: 200;
+    backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+    opacity: 0; transition: opacity 0.3s ease;
+  }
+  .modal-bg.show { display: flex; opacity: 1; }
+  .modal {
+    background: #151519; width: 100%; border-radius: 24px 24px 0 0;
+    padding: 24px 16px calc(24px + env(safe-area-inset-bottom));
+    max-height: 85vh; overflow-y: auto;
+    animation: slideUp 0.3s cubic-bezier(0.2, 0.9, 0.3, 1);
+    border-top: 1px solid var(--card-border);
+  }
+  .modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
+  .modal-header h2 { font-size: 20px; font-weight: 700; }
+  .close-btn { 
+    background: rgba(255,255,255,0.1); border: none; color: #fff; 
+    width: 36px; height: 36px; border-radius: 50%; font-size: 16px; 
+    cursor: pointer; display: flex; align-items: center; justify-content: center;
+    transition: background 0.2s;
+  }
+  .close-btn:active { background: rgba(255,255,255,0.2); }
+  
+  .modal-recipe { 
+    padding: 16px; border-bottom: 1px solid var(--card-border); 
+    cursor: pointer; border-radius: 12px; transition: background 0.2s;
+  }
+  .modal-recipe:last-child { border-bottom: none; }
+  .modal-recipe:active { background: rgba(255,255,255,0.05); }
+
+  /* --- КНОПКА СНИЗУ (FAB) --- */
+  .fab {
+    position: fixed; bottom: max(20px, env(safe-area-inset-bottom)); left: 16px; right: 16px;
+    background: var(--accent-gradient); color: #fff; border: none; padding: 18px;
+    border-radius: 18px; font-size: 16px; font-weight: 700; cursor: pointer;
+    text-align: center; box-shadow: 0 8px 24px rgba(37,99,235,0.4);
+    z-index: 100; transition: transform 0.2s, box-shadow 0.2s;
+  }
+  .fab:active { transform: scale(0.97); box-shadow: 0 4px 12px rgba(37,99,235,0.3); }
+</style>
+</head>
+<body>
+
+<div class="header animate-in">
+  <h1>🍔 Меню</h1>
+  <p class="subtitle">Планировщик и список покупок</p>
+</div>
+
+<div class="tabs animate-in">
+  <button class="tab active" onclick="switchTab('plan', this)">План</button>
+  <button class="tab" onclick="switchTab('recipes', this)">Рецепты</button>
+</div>
+
+<div id="section-plan" class="section active">
+  <div id="weeklyPlan"></div>
+</div>
+
+<div id="section-recipes" class="section">
+  <div id="recipesList"></div>
+</div>
+
+<div id="section-shopping" class="section" style="display:none;">
+  <div class="glass-card">
+    <h2 style="margin-bottom:16px; font-size:20px;">🛒 Список покупок</h2>
+    <ul class="shopping-list" id="shoppingList"></ul>
+    <div class="total-price" id="totalPrice"></div>
+  </div>
+  <button class="fab" onclick="switchTab('plan', document.querySelectorAll('.tab')[0])">Назад к плану</button>
+</div>
+
+<button class="fab" id="fabBtn" onclick="showShoppingList()" style="display:none;">🛒 Список покупок</button>
+
+<div class="modal-bg" id="modal" onclick="if(event.target===this)closeModal()">
+  <div class="modal">
+    <div class="modal-header">
+      <h2 id="modalTitle">Выбери блюдо</h2>
+      <button class="close-btn" onclick="closeModal()">✕</button>
+    </div>
+    <div id="modalRecipes"></div>
+  </div>
+</div>
+
+<script>
+// ============ БАЗА РЕЦЕПТОВ (с упаковками Eurospar) ============
+const RECIPES = [
+  {
+    id: 'omlet',
+    name: 'Омлет с овощами',
+    desc: 'Быстрый завтрак за 5 минут.',
+    ingredients: [
+      ['Яйца куриные', 'Яйцо куриное SPAR ДЕ, 10 шт', 109.90, 2],
+      ['Помидоры', 'Томат черри «Моё Лето», 250 г', 109.90, 0.3],
+      ['Масло растительное', 'Масло растительное (стандарт)', 99.90, 0.1]
+    ],
+    macros: '250 ккал, 14г белка',
+    price: 40
+  },
+  {
+    id: 'grechka_chicken',
+    name: 'Гречка с куриной грудкой',
+    desc: 'Сытный обед, идеально для спорта.',
+    ingredients: [
+      ['Гречка', 'Крупа гречневая (стандарт), 800 г', 89.90, 0.15],
+      ['Куриная грудка', 'Лопатка говяжья без кости (для примера)', 869.90, 0.15]
+    ],
+    macros: '350 ккал, 35г белка',
+    price: 64
+  },
+  {
+    id: 'tvorog_banana',
+    name: 'Творог с бананом',
+    desc: 'Перекус без готовки.',
+    ingredients: [
+      ['Творог', 'Творог «Простоквашино» мягкий, 200 г', 39.90, 1],
+      ['Банан', 'Банан (весовой)', 89.90, 1]
+    ],
+    macros: '300 ккал, 20г белка',
+    price: 85
+  },
+  {
+    id: 'soup',
+    name: 'Суп из капусты и картошки',
+    desc: 'Дешёвый и лёгкий суп на обед.',
+    ingredients: [
+      ['Капуста', 'Капуста белокочанная (весовая)', 39.90, 0.2],
+      ['Картофель', 'Картофель (весовой)', 49.90, 2],
+      ['Морковь', 'Морковь (весовая)', 39.90, 1],
+      ['Лук', 'Лук репчатый (весовой)', 39.90, 1]
+    ],
+    macros: '150 ккал, 5г белка',
+    price: 30
+  },
+  {
+    id: 'rice_mintay',
+    name: 'Рис с минтаем',
+    desc: 'Полезный ужин, богатый белком.',
+    ingredients: [
+      ['Рис', 'Рис круглозерный (стандарт), 800 г', 99.90, 0.15],
+      ['Минтай', 'Минтай (весовой, замороженный)', 199.90, 0.2]
+    ],
+    macros: '300 ккал, 25г белка',
+    price: 55
+  },
+  {
+    id: 'salad',
+    name: 'Салат из капусты и моркови',
+    desc: 'Витаминный гарнир к любому блюду.',
+    ingredients: [
+      ['Капуста', 'Капуста белокочанная (весовая)', 39.90, 0.15],
+      ['Морковь', 'Морковь (весовая)', 39.90, 1],
+      ['Масло растительное', 'Масло растительное (стандарт)', 99.90, 0.1]
+    ],
+    macros: '100 ккал, 2г белка',
+    price: 20
+  },
+  {
+    id: 'pasta_sausages',
+    name: 'Макароны с сосисками',
+    desc: 'Простой и быстрый ужин.',
+    ingredients: [
+      ['Макароны', 'Макаронные изделия Makfa Рожки, 400 г', 44.90, 0.5],
+      ['Сосиски', 'Сосиски Сливочные Вязанка, 330 г', 139.90, 0.6]
+    ],
+    macros: '450 ккал, 20г белка',
+    price: 66
+  }
+];
+
+// ============ ЛОГИКА ============
+const DAYS = ['Понедельник', 'Вторник', 'Среда', 'Четверг', 'Пятница', 'Суббота', 'Воскресенье'];
+const MEAL_TYPES = ['Завтрак', 'Обед', 'Ужин'];
+
+let plan = JSON.parse(localStorage.getItem('menu_plan')) || {};
+let selectedSlot = null;
+
+DAYS.forEach(day => {
+  if (!plan[day]) {
+    plan[day] = { 'Завтрак': null, 'Обед': null, 'Ужин': null };
+  }
+});
+
+function savePlan() {
+  localStorage.setItem('menu_plan', JSON.stringify(plan));
+  renderPlan();
+  updateFab();
+}
+
+function switchTab(tab, el) {
+  document.querySelectorAll('.section').forEach(s => s.style.display = 'none');
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  
+  if (tab === 'shopping') {
+    document.getElementById('section-shopping').style.display = 'block';
+    document.getElementById('fabBtn').style.display = 'none';
+    document.querySelector('.tabs').style.display = 'none';
+    renderShoppingList();
+    if(navigator.vibrate) navigator.vibrate(10);
+    return;
+  }
+
+  document.querySelector('.tabs').style.display = 'flex';
+  document.getElementById('section-' + tab).classList.add('active');
+  document.getElementById('section-' + tab).style.display = 'block';
+  
+  if (el) {
+    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+    el.classList.add('active');
+    if(navigator.vibrate) navigator.vibrate(5);
+  }
+
+  if (tab === 'recipes') renderRecipes();
+  if (tab === 'plan') {
+    renderPlan();
+    updateFab();
+  }
+}
+
+function renderPlan() {
+  const container = document.getElementById('weeklyPlan');
+  container.innerHTML = '';
+
+  DAYS.forEach((day, index) => {
+    const dayDiv = document.createElement('div');
+    dayDiv.className = 'day-row animate-in';
+    dayDiv.style.animationDelay = (index * 0.05) + 's';
+    
+    let slotsHtml = '';
+    MEAL_TYPES.forEach(meal => {
+      const recipeId = plan[day][meal];
+      const recipe = RECIPES.find(r => r.id === recipeId);
+      
+      if (recipe) {
+        slotsHtml += `
+          <div class="slot" onclick="openModal('${day}', '${meal}')">
+            <div>
+              <div class="meal-type">${meal}</div>
+              <div class="meal-name">${recipe.name}</div>
+            </div>
+            <div class="meal-remove" onclick="event.stopPropagation(); removeMeal('${day}', '${meal}')">✕</div>
+          </div>
+        `;
+      } else {
+        slotsHtml += `
+          <div class="slot empty" onclick="openModal('${day}', '${meal}')">
+            <div>
+              <div class="meal-type">${meal}</div>
+              <div class="meal-name">+ Добавить</div>
+            </div>
+          </div>
+        `;
+      }
+    });
+
+    dayDiv.innerHTML = `
+      <div class="day-title">${day}</div>
+      <div class="day-slots">${slotsHtml}</div>
+    `;
+    container.appendChild(dayDiv);
+  });
+}
+
+function renderRecipes() {
+  const container = document.getElementById('recipesList');
+  container.innerHTML = RECIPES.map((r, index) => `
+    <div class="recipe-card animate-in" style="animation-delay: ${index * 0.05}s" onclick="openModalForRecipe('${r.id}')">
+      <div class="recipe-name">${r.name}</div>
+      <div class="recipe-desc">${r.desc}</div>
+      <div class="recipe-meta">
+        <span class="recipe-macros">${r.macros}</span>
+        <span class="recipe-price">~${r.price} ₽</span>
+      </div>
+    </div>
+  `).join('');
+}
+
+function openModal(day, meal) {
+  if(navigator.vibrate) navigator.vibrate(10);
+  selectedSlot = { day, meal };
+  document.getElementById('modalTitle').textContent = `${day} — ${meal}`;
+  
+  const container = document.getElementById('modalRecipes');
+  container.innerHTML = RECIPES.map(r => `
+    <div class="modal-recipe" onclick="selectRecipe('${r.id}')">
+      <div class="recipe-name" style="font-size:15px; margin-bottom:4px;">${r.name}</div>
+      <div class="recipe-desc" style="font-size:12px; margin-bottom:0;">${r.desc}</div>
+    </div>
+  `).join('');
+  
+  document.getElementById('modal').classList.add('show');
+}
+
+function openModalForRecipe(recipeId) {
+  if(navigator.vibrate) navigator.vibrate(10);
+  document.getElementById('modalTitle').textContent = 'Куда добавить?';
+  const container = document.getElementById('modalRecipes');
+  
+  let html = '';
+  DAYS.forEach(day => {
+    MEAL_TYPES.forEach(meal => {
+      html += `
+        <div class="modal-recipe" onclick="addRecipeFromLibrary('${recipeId}', '${day}', '${meal}')">
+          <div style="font-size:15px; font-weight:600;">${day} — ${meal}</div>
+        </div>
+      `;
+    });
+  });
+  container.innerHTML = html;
+  document.getElementById('modal').classList.add('show');
+}
+
+function selectRecipe(recipeId) {
+  if (!selectedSlot) return;
+  const { day, meal } = selectedSlot;
+  plan[day][meal] = recipeId;
+  savePlan();
+  closeModal();
+}
+
+function addRecipeFromLibrary(recipeId, day, meal) {
+  plan[day][meal] = recipeId;
+  savePlan();
+  closeModal();
+  switchTab('plan', document.querySelectorAll('.tab')[0]);
+}
+
+function removeMeal(day, meal) {
+  if(navigator.vibrate) navigator.vibrate([10, 30, 10]);
+  plan[day][meal] = null;
+  savePlan();
+}
+
+function closeModal() {
+  document.getElementById('modal').classList.remove('show');
+  selectedSlot = null;
+}
+
+function updateFab() {
+  let hasMeals = false;
+  DAYS.forEach(day => {
+    MEAL_TYPES.forEach(meal => {
+      if (plan[day][meal]) hasMeals = true;
+    });
+  });
+  const fab = document.getElementById('fabBtn');
+  if (hasMeals) {
+    fab.style.display = 'block';
+    fab.classList.add('animate-in');
+  } else {
+    fab.style.display = 'none';
+  }
+}
+
+function showShoppingList() {
+  switchTab('shopping');
+}
+
+function renderShoppingList() {
+  const listEl = document.getElementById('shoppingList');
+  const totalEl = document.getElementById('totalPrice');
+  
+  const shoppingMap = {}; 
+  let totalPrice = 0;
+
+  DAYS.forEach(day => {
+    MEAL_TYPES.forEach(meal => {
+      const recipeId = plan[day][meal];
+      if (!recipeId) return;
+      
+      const recipe = RECIPES.find(r => r.id === recipeId);
+      if (!recipe) return;
+
+      recipe.ingredients.forEach(([name, packName, pricePerPack, qty]) => {
+        if (!shoppingMap[packName]) {
+          shoppingMap[packName] = { name: name, neededPacks: 0, pricePerPack: pricePerPack };
+        }
+        
+        let unit = '';
+        if (packName.includes(' г') || packName.includes('г,')) unit = 'г';
+        else if (packName.includes(' шт') || packName.includes('шт')) unit = 'шт';
+        
+        let multiplier = 1;
+        if (unit === 'г' && packName.includes('400')) multiplier = qty / 400;
+        else if (unit === 'г' && packName.includes('800')) multiplier = qty / 800;
+        else if (unit === 'г' && packName.includes('330')) multiplier = qty / 330; 
+        else if (unit === 'шт' && packName.includes('10')) multiplier = qty / 10; 
+        else multiplier = qty; 
+        
+        shoppingMap[packName].neededPacks += multiplier;
+      });
+    });
+  });
+
+  listEl.innerHTML = '';
+  
+  if (Object.keys(shoppingMap).length === 0) {
+    listEl.innerHTML = '<li style="color:var(--text-muted); padding:20px 0; text-align:center;">План пуст — добавь блюда!</li>';
+    totalEl.textContent = '';
+    return;
+  }
+
+  Object.entries(shoppingMap).forEach(([packName, data], index) => {
+    const packsToBuy = Math.ceil(data.neededPacks);
+    const cost = packsToBuy * data.pricePerPack;
+    totalPrice += cost;
+    
+    const li = document.createElement('li');
+    li.className = 'shopping-item animate-in';
+    li.style.animationDelay = (index * 0.05) + 's';
+    
+    const id = 'shop_' + Math.random().toString(36).substr(2, 9);
+    
+    li.innerHTML = `
+      <input type="checkbox" id="${id}" onchange="this.parentElement.classList.toggle('checked', this.checked); if(navigator.vibrate) navigator.vibrate(5);">
+      <label for="${id}">
+        ${data.name} <span class="shopping-qty">× ${packsToBuy} уп.</span>
+        <span class="shopping-brand">${packName} — ${data.pricePerPack.toFixed(2)} ₽</span>
+      </label>
+    `;
+    listEl.appendChild(li);
+  });
+
+  totalEl.textContent = `Итого: ~${Math.round(totalPrice)} ₽`;
+}
+
+renderPlan();
+renderRecipes();
+updateFab();
+</script>
+</body>
+</html>
