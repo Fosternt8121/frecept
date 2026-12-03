@@ -306,6 +306,13 @@
 </div>
 
 <script>
+/* ========== ЗАЩИТНЫЕ ХЕЛПЕРЫ (не падают на null) ========== */
+function $(id) { return document.getElementById(id); }
+function setText(id, txt) { const el = $(id); if (el) el.textContent = txt; }
+function setHTML(id, html) { const el = $(id); if (el) el.innerHTML = html; }
+function setStyle(id, prop, val) { const el = $(id); if (el) el.style[prop] = val; }
+function addClass(id, cls) { const el = $(id); if (el) el.classList.add(cls); }
+
 /* ========== БАЗА ПРОДУКТОВ ========== */
 const FOOD_DB = {
   'гречка': { cal: 110, p: 4, f: 1, c: 20, price: 12, defaultWeight: 200 },
@@ -417,8 +424,9 @@ const fmt = n => new Intl.NumberFormat('ru-RU').format(Math.round(n));
 function switchTab(tab, el) {
   document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
   document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
-  document.getElementById('section-' + tab).classList.add('active');
-  el.classList.add('active');
+  const sec = $('section-' + tab);
+  if (sec) sec.classList.add('active');
+  if (el) el.classList.add('active');
   if (tab === 'home') renderHome();
   if (tab === 'diary') renderDiary();
   if (tab === 'plan') renderPlan();
@@ -485,7 +493,7 @@ function parseFoodInput(text) {
 }
 
 function addFood() {
-  const input = document.getElementById('foodInput');
+  const input = $('foodInput');
   const text = input.value.trim();
   if (!text) return;
   const parsed = parseFoodInput(text);
@@ -522,14 +530,17 @@ function deleteFood(i) {
 function saveFood() { localStorage.setItem('food_today', JSON.stringify(todayFood)); }
 
 function renderHome() {
+  // Защита: если ключевых элементов нет — выходим (значит страница ещё не готова или это старый кэш)
+  if (!$('heroCal') || !$('heroSub') || !$('adviceList')) return;
+
   let cal=0,p=0,f=0,c=0;
   todayFood.forEach(it => { cal+=it.cal; p+=it.p; f+=it.f; c+=it.c; });
-  document.getElementById('heroCal').innerHTML = `${cal} <span style="font-size:18px; color:var(--muted); font-weight:600;">ккал</span>`;
-  document.getElementById('heroSub').textContent = `Норма: ${fmt(norm.cal)} ккал`;
-  document.getElementById('heroP').textContent = Math.round(p);
-  document.getElementById('heroF').textContent = Math.round(f);
-  document.getElementById('heroC').textContent = Math.round(c);
-  document.getElementById('heroLeft').textContent = Math.max(0, Math.round(norm.cal - cal));
+  setHTML('heroCal', `${cal} <span style="font-size:18px; color:var(--muted); font-weight:600;">ккал</span>`);
+  setText('heroSub', `Норма: ${fmt(norm.cal)} ккал`);
+  setText('heroP', Math.round(p));
+  setText('heroF', Math.round(f));
+  setText('heroC', Math.round(c));
+  setText('heroLeft', Math.max(0, Math.round(norm.cal - cal)));
 
   updateBar('Cal', cal, norm.cal, 'cal');
   updateBar('Protein', p, norm.p, 'protein');
@@ -540,18 +551,21 @@ function renderHome() {
 }
 
 function updateBar(key, val, max, cls) {
+  const lbl = $('prog' + key);
+  const bar = $('bar' + key);
+  if (!lbl || !bar) return;
+
   const pct = Math.min(100, Math.round((val / (max || 1)) * 100));
-  const lbl = document.getElementById('prog' + key);
   lbl.textContent = `${Math.round(val)} / ${max}${cls === 'cal' ? '' : ' г'}`;
   lbl.className = 'pval' + (val > max ? ' over' : (val >= max * 0.8 ? ' ok' : ''));
-  const bar = document.getElementById('bar' + key);
   bar.style.width = pct + '%';
   bar.className = `progress-bar ${cls}` + (val > max ? ' over' : '');
 }
 
 function renderAdvice(cal, p, f, c) {
-  const list = document.getElementById('adviceList');
-  if (todayFood.length === 0) { list.innerHTML = '<div class="advice-item">Добавь еду, чтобы получить советы</div>'; return; }
+  const list = $('adviceList');
+  if (!list) return;
+  if (todayFood.length === 0) { setHTML('adviceList', '<div class="advice-item">Добавь еду, чтобы получить советы</div>'); return; }
   const tips = [];
   if (cal > norm.cal) tips.push(`🚨 Калорий перебор: <b>${cal} из ${norm.cal}</b>. На ужин лучше что-то лёгкое (салат, творог, кефир).`);
   else if (cal < norm.cal * 0.5) tips.push(`🍽 Калорий пока мало (<b>${cal} из ${norm.cal}</b>). Не забывай есть.`);
@@ -561,13 +575,14 @@ function renderAdvice(cal, p, f, c) {
   const hasVeg = todayFood.some(it => ['овощи','салат','огурец','помидор','капуста','морковь','брокколи'].some(k => it.name.toLowerCase().includes(k)));
   if (!hasVeg) tips.push(`🥦 Сегодня нет овощей. Добавь салат из капусты и моркови — дёшево (~20₽) и полезно.`);
   tips.push(`💧 Не забудь выпить стакан воды перед следующим приёмом пищи.`);
-  list.innerHTML = tips.map(t => `<div class="advice-item">${t}</div>`).join('');
+  setHTML('adviceList', tips.map(t => `<div class="advice-item">${t}</div>`).join(''));
 }
 
 function renderDiary() {
-  const list = document.getElementById('eatenList');
-  if (todayFood.length === 0) { list.innerHTML = '<div class="empty">Пока пусто</div>'; return; }
-  list.innerHTML = todayFood.map((it, i) => `
+  const list = $('eatenList');
+  if (!list) return;
+  if (todayFood.length === 0) { setHTML('eatenList', '<div class="empty">Пока пусто</div>'); return; }
+  setHTML('eatenList', todayFood.map((it, i) => `
     <div class="eaten-item">
       <div class="eaten-left">
         <div class="eaten-name">${it.name} <span style="color:var(--muted); font-size:11px;">${it.grams}г</span></div>
@@ -578,14 +593,15 @@ function renderDiary() {
         <button class="del-btn" onclick="deleteFood(${i})">✕</button>
       </div>
     </div>
-  `).join('');
+  `).join(''));
 }
 
 function savePlan() { localStorage.setItem('menu_plan', JSON.stringify(plan)); }
 function saveFridge() { localStorage.setItem('menu_fridge', JSON.stringify(fridge)); }
 
 function renderPlan() {
-  const c = document.getElementById('weeklyPlan');
+  const c = $('weeklyPlan');
+  if (!c) return;
   c.innerHTML = '';
   DAYS.forEach((day, idx) => {
     const div = document.createElement('div');
@@ -615,7 +631,7 @@ function renderPlan() {
 function removeMeal(day, meal) { plan[day][meal] = null; savePlan(); renderPlan(); }
 
 function addFridgeItem() {
-  const inp = document.getElementById('fridgeInput');
+  const inp = $('fridgeInput');
   const txt = inp.value.trim().toLowerCase();
   if (!txt) return;
   txt.split(',').map(x => x.trim()).filter(Boolean).forEach(x => { if (!fridge.includes(x)) fridge.push(x); });
@@ -626,11 +642,12 @@ function addFridgeItem() {
 function removeFridgeItem(item) { fridge = fridge.filter(x => x !== item); saveFridge(); renderFridge(); }
 
 function renderFridge() {
-  const chips = document.getElementById('fridgeChips');
-  chips.innerHTML = fridge.map(x => `<div class="chip">${x} <span onclick="removeFridgeItem('${x}')">✕</span></div>`).join('');
-  const c = document.getElementById('fridgeRecipes');
+  const chips = $('fridgeChips');
+  const c = $('fridgeRecipes');
+  if (!chips || !c) return;
+  setHTML('fridgeChips', fridge.map(x => `<div class="chip">${x} <span onclick="removeFridgeItem('${x}')">✕</span></div>`).join(''));
   c.innerHTML = '';
-  if (fridge.length === 0) { c.innerHTML = '<div class="empty">Добавь продукты — подберу рецепты</div>'; return; }
+  if (fridge.length === 0) { setHTML('fridgeRecipes', '<div class="empty">Добавь продукты — подберу рецепты</div>'); return; }
   const can = [], need = [];
   RECIPES.forEach(r => {
     const miss = [];
@@ -664,11 +681,16 @@ function renderFridge() {
   }
 }
 
-function showShopping() { switchTab('shopping', document.querySelectorAll('.nav-item')[4]); }
+function showShopping() {
+  const nav = document.querySelectorAll('.nav-item');
+  if (nav[4]) switchTab('shopping', nav[4]);
+}
 
 function renderShopping() {
-  const listEl = document.getElementById('shoppingList');
-  const totalEl = document.getElementById('totalPrice');
+  const listEl = $('shoppingList');
+  const totalEl = $('totalPrice');
+  if (!listEl || !totalEl) return;
+
   const map = {};
   let total = 0;
   DAYS.forEach(day => MEAL_TYPES.forEach(meal => {
@@ -690,7 +712,7 @@ function renderShopping() {
     });
   }));
   if (Object.keys(map).length === 0) {
-    listEl.innerHTML = '<div class="empty">План пуст — добавь блюда</div>';
+    setHTML('shoppingList', '<div class="empty">План пуст — добавь блюда</div>');
     totalEl.textContent = '';
     return;
   }
@@ -715,34 +737,35 @@ function renderShopping() {
 
 function openModal(day, meal) {
   selectedSlot = { day, meal };
-  document.getElementById('modalTitle').textContent = `${day} — ${meal}`;
-  document.getElementById('modalRecipes').innerHTML = RECIPES.map(r => `
+  setText('modalTitle', `${day} — ${meal}`);
+  setHTML('modalRecipes', RECIPES.map(r => `
     <div class="modal-recipe" onclick="selectRecipe('${r.id}')">
       <div style="font-size:15px; font-weight:700; margin-bottom:4px;">${r.name}</div>
       <div style="font-size:12px; color:var(--muted);">${r.desc}</div>
     </div>
-  `).join('');
-  document.getElementById('modal').classList.add('show');
+  `).join(''));
+  addClass('modal', 'show');
 }
 
 function addRecipeToPlan(rid) {
   selectedSlot = null;
-  document.getElementById('modalTitle').textContent = 'Куда добавить?';
+  setText('modalTitle', 'Куда добавить?');
   let html = '';
   DAYS.forEach(day => MEAL_TYPES.forEach(meal => {
     html += `<div class="modal-recipe" onclick="pickSlot('${rid}','${day}','${meal}')">
       <div style="font-size:15px; font-weight:600;">${day} — ${meal}</div>
     </div>`;
   }));
-  document.getElementById('modalRecipes').innerHTML = html;
-  document.getElementById('modal').classList.add('show');
+  setHTML('modalRecipes', html);
+  addClass('modal', 'show');
 }
 
 function pickSlot(rid, day, meal) {
   plan[day][meal] = rid;
   savePlan();
   closeModal();
-  switchTab('plan', document.querySelectorAll('.nav-item')[2]);
+  const nav = document.querySelectorAll('.nav-item');
+  if (nav[2]) switchTab('plan', nav[2]);
 }
 
 function selectRecipe(rid) {
@@ -754,37 +777,48 @@ function selectRecipe(rid) {
 }
 
 function closeModal() {
-  document.getElementById('modal').classList.remove('show');
+  const m = $('modal');
+  if (m) m.classList.remove('show');
   selectedSlot = null;
 }
 
 function loadProfile() {
-  document.getElementById('setWeight').value = settings.weight;
-  document.getElementById('setHeight').value = settings.height;
-  document.getElementById('setAge').value = settings.age;
-  document.getElementById('setGender').value = settings.gender;
-  document.getElementById('setGoal').value = settings.goal;
+  setText('setWeight', settings.weight);
+  setText('setHeight', settings.height);
+  setText('setAge', settings.age);
+  const g = $('setGender'), o = $('setGoal');
+  if (g) g.value = settings.gender;
+  if (o) o.value = settings.goal;
 }
 
 function saveSettings() {
-  const w = parseFloat(document.getElementById('setWeight').value);
-  const h = parseFloat(document.getElementById('setHeight').value);
-  const a = parseInt(document.getElementById('setAge').value);
+  const w = parseFloat($('setWeight').value);
+  const h = parseFloat($('setHeight').value);
+  const a = parseInt($('setAge').value);
   if (!w || !h || !a) { alert('Заполни все поля'); return; }
-  settings = { weight:w, height:h, age:a, gender:document.getElementById('setGender').value, goal:document.getElementById('setGoal').value };
+  settings = { weight:w, height:h, age:a, gender:$('setGender').value, goal:$('setGoal').value };
   localStorage.setItem('food_settings', JSON.stringify(settings));
   calculateNorm();
   renderHome();
   alert('Сохранено');
 }
 
-calculateNorm();
-renderHome();
-renderDiary();
-renderPlan();
-renderFridge();
-renderShopping();
-if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+/* ========== ЗАПУСК ПОСЛЕ ПОЛНОЙ ЗАГРУЗКИ DOM ========== */
+function initApp() {
+  calculateNorm();
+  renderHome();
+  renderDiary();
+  renderPlan();
+  renderFridge();
+  renderShopping();
+  if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+}
+
+if (document.readyState === 'loading') {
+  document.addEventListener('DOMContentLoaded', initApp);
+} else {
+  initApp();
+}
 </script>
 </body>
 </html>
