@@ -1,519 +1,459 @@
-<!DOCTYPE html>
-<html lang="ru">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="Меню">
-<meta name="theme-color" content="#09090b">
-<title>Меню и Покупки</title>
-<link rel="manifest" href="manifest.json">
-<style>
-  :root {
-    --bg: #09090b;
-    --bg-gradient: radial-gradient(circle at top left, #1c1c22, #09090b);
-    --card-bg: rgba(28, 28, 34, 0.7);
-    --card-border: rgba(255, 255, 255, 0.08);
-    --text: #ffffff;
-    --text-muted: #8b8b93;
-    --accent: #3b82f6;
-    --accent-gradient: linear-gradient(135deg, #2563eb, #3b82f6);
-    --success: #4ade80;
-    --warning: #f59e0b;
-    --danger: #fca5a5;
-    --radius-lg: 20px;
-    --radius-md: 14px;
-  }
+ <script>
+/* ========== БАЗА ПРОДУКТОВ ========== */
+const FOOD_DB = {
+  'гречка': { cal: 110, p: 4, f: 1, c: 20, price: 12, defaultWeight: 200 },
+  'рис': { cal: 130, p: 2.5, f: 0.3, c: 28, price: 15, defaultWeight: 200 },
+  'макароны': { cal: 150, p: 5, f: 1, c: 30, price: 13, defaultWeight: 250 },
+  'картошка': { cal: 80, p: 2, f: 0.4, c: 17, price: 5, defaultWeight: 200 },
+  'картофель': { cal: 80, p: 2, f: 0.4, c: 17, price: 5, defaultWeight: 200 },
+  'овсянка': { cal: 100, p: 3, f: 2, c: 17, price: 10, defaultWeight: 250 },
+  'хлеб': { cal: 250, p: 8, f: 2, c: 48, price: 20, unitWeight: 30 },
+  'пельмени': { cal: 250, p: 12, f: 10, c: 28, price: 30, defaultWeight: 250 },
+  'курица': { cal: 165, p: 31, f: 3.6, c: 0, price: 35, defaultWeight: 150 },
+  'куриная грудка': { cal: 165, p: 31, f: 3.6, c: 0, price: 35, defaultWeight: 150 },
+  'индейка': { cal: 150, p: 29, f: 3, c: 0, price: 40, defaultWeight: 150 },
+  'говядина': { cal: 200, p: 26, f: 10, c: 0, price: 50, defaultWeight: 150 },
+  'свинина': { cal: 260, p: 26, f: 17, c: 0, price: 40, defaultWeight: 150 },
+  'рыба': { cal: 140, p: 20, f: 6, c: 0, price: 30, defaultWeight: 180 },
+  'лосось': { cal: 200, p: 20, f: 13, c: 0, price: 80, defaultWeight: 150 },
+  'минтай': { cal: 80, p: 17, f: 1, c: 0, price: 20, defaultWeight: 180 },
+  'яйцо': { cal: 78, p: 6, f: 5, c: 1, price: 10, unitWeight: 60 },
+  'яйца': { cal: 78, p: 6, f: 5, c: 1, price: 10, unitWeight: 60 },
+  'творог': { cal: 100, p: 18, f: 1, c: 3, price: 35, defaultWeight: 200 },
+  'сыр': { cal: 350, p: 25, f: 27, c: 0, price: 90, defaultWeight: 30 },
+  'молоко': { cal: 60, p: 3, f: 3.2, c: 4.7, price: 10, defaultWeight: 200 },
+  'кефир': { cal: 55, p: 3, f: 3, c: 4, price: 10, defaultWeight: 250 },
+  'йогурт': { cal: 80, p: 5, f: 3, c: 8, price: 25, unitWeight: 125 },
+  'сосиски': { cal: 260, p: 11, f: 23, c: 2, price: 40, unitWeight: 50 },
+  'колбаса': { cal: 300, p: 13, f: 27, c: 2, price: 50, defaultWeight: 50 },
+  'бекон': { cal: 500, p: 20, f: 45, c: 1, price: 70, defaultWeight: 30 },
+  'котлета': { cal: 250, p: 15, f: 18, c: 10, price: 40, unitWeight: 80 },
+  'фарш': { cal: 250, p: 20, f: 18, c: 0, price: 40, defaultWeight: 200 },
+  'креветки': { cal: 100, p: 20, f: 1, c: 0, price: 80, defaultWeight: 100 },
+  'овощи': { cal: 30, p: 1.5, f: 0.3, c: 5, price: 8, defaultWeight: 200 },
+  'салат': { cal: 20, p: 1, f: 0.2, c: 3, price: 15, defaultWeight: 150 },
+  'огурец': { cal: 15, p: 0.8, f: 0.1, c: 3, price: 8, unitWeight: 100 },
+  'помидор': { cal: 20, p: 0.8, f: 0.2, c: 4, price: 10, unitWeight: 100 },
+  'капуста': { cal: 28, p: 1.8, f: 0.1, c: 5, price: 5, defaultWeight: 150 },
+  'морковь': { cal: 35, p: 1.3, f: 0.1, c: 7, price: 5, unitWeight: 80 },
+  'лук': { cal: 40, p: 1.7, f: 0.1, c: 9, price: 5, unitWeight: 80 },
+  'брокколи': { cal: 34, p: 2.8, f: 0.4, c: 7, price: 25, defaultWeight: 150 },
+  'кабачок': { cal: 20, p: 0.6, f: 0.3, c: 4, price: 10, defaultWeight: 200 },
+  'баклажан': { cal: 25, p: 1.2, f: 0.1, c: 6, price: 12, defaultWeight: 200 },
+  'перец': { cal: 27, p: 1, f: 0, c: 6, price: 15, unitWeight: 100 },
+  'грибы': { cal: 22, p: 3.2, f: 0.7, c: 1, price: 30, defaultWeight: 100 },
+  'яблоко': { cal: 52, p: 0.4, f: 0.2, c: 14, price: 15, unitWeight: 150 },
+  'банан': { cal: 96, p: 1.5, f: 0.2, c: 21, price: 15, unitWeight: 120 },
+  'апельсин': { cal: 47, p: 0.9, f: 0.1, c: 12, price: 15, unitWeight: 150 },
+  'груша': { cal: 57, p: 0.4, f: 0.1, c: 15, price: 15, unitWeight: 150 },
+  'виноград': { cal: 69, p: 0.6, f: 0.2, c: 17, price: 20, defaultWeight: 100 },
+  'клубника': { cal: 32, p: 0.8, f: 0.4, c: 7, price: 30, defaultWeight: 100 },
+  'лимон': { cal: 29, p: 1.1, f: 0.3, c: 9, price: 15, unitWeight: 50 },
+  'масло': { cal: 748, p: 0.6, f: 82.5, c: 0.9, price: 100, unitWeight: 10 },
+  'масло растительное': { cal: 900, p: 0, f: 100, c: 0, price: 15, unitWeight: 10 },
+  'сахар': { cal: 400, p: 0, f: 0, c: 100, price: 8, unitWeight: 5 },
+  'кофе': { cal: 2, p: 0.1, f: 0, c: 0, price: 5, defaultWeight: 200 },
+  'чай': { cal: 1, p: 0, f: 0, c: 0, price: 2, defaultWeight: 200 },
+  'майонез': { cal: 600, p: 1, f: 65, c: 2, price: 20, defaultWeight: 30 },
+  'кетчуп': { cal: 100, p: 1, f: 0, c: 25, price: 15, defaultWeight: 30 },
+  'печенье': { cal: 450, p: 6, f: 20, c: 65, price: 30, unitWeight: 15 },
+  'шоколад': { cal: 550, p: 5, f: 35, c: 55, price: 80, unitWeight: 20 },
+  'мороженое': { cal: 220, p: 3, f: 12, c: 25, price: 40, defaultWeight: 100 },
+  'пицца': { cal: 270, p: 11, f: 10, c: 33, price: 40, defaultWeight: 300 },
+  'бургер': { cal: 300, p: 15, f: 15, c: 28, price: 50, unitWeight: 250 },
+  'шаурма': { cal: 250, p: 12, f: 12, c: 22, price: 35, unitWeight: 300 },
+  'суп': { cal: 50, p: 2, f: 2, c: 6, price: 15, defaultWeight: 300 },
+  'борщ': { cal: 60, p: 2, f: 2, c: 8, price: 15, defaultWeight: 300 },
+  'сырники': { cal: 250, p: 12, f: 10, c: 30, price: 40, unitWeight: 80 },
+  'блины': { cal: 200, p: 6, f: 8, c: 28, price: 20, unitWeight: 50 },
+  'оладьи': { cal: 220, p: 5, f: 10, c: 28, price: 20, unitWeight: 50 },
+};
 
-  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; margin: 0; padding: 0; }
-  html, body { height: 100%; overscroll-behavior: none; }
-  
-  body {
-    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", sans-serif;
-    background: var(--bg-gradient);
-    color: var(--text);
-    padding: max(env(safe-area-inset-top), 16px) 16px calc(max(env(safe-area-inset-bottom), 16px) + 80px);
-    user-select: none; -webkit-user-select: none; font-size: 16px;
-    -webkit-font-smoothing: antialiased;
-    min-height: 100vh;
-  }
-
-  h1 { font-size: 26px; font-weight: 800; letter-spacing: -0.5px; }
-  
-  @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
-  @keyframes slideUp { from { transform: translateY(100%); } to { transform: translateY(0); } }
-
-  .animate-in { animation: fadeIn 0.4s cubic-bezier(0.2, 0.9, 0.3, 1) forwards; }
-
-  .header { margin-bottom: 20px; }
-  .subtitle { font-size: 13px; color: var(--text-muted); margin-top: 4px; font-weight: 500; }
-
-  /* Табы */
-  .tabs { 
-    display: flex; gap: 4px; margin-bottom: 20px; 
-    background: rgba(28, 28, 34, 0.6); padding: 4px; 
-    border-radius: 16px; border: 1px solid var(--card-border);
-    backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
-  }
-  .tab { 
-    flex: 1; padding: 10px 4px; border-radius: 12px; border: none; 
-    background: transparent; color: var(--text-muted); 
-    font-size: 13px; font-weight: 600; cursor: pointer; 
-    transition: all 0.3s ease;
-  }
-  .tab.active { background: var(--accent); color: #fff; box-shadow: 0 4px 12px rgba(37,99,235,0.3); }
-
-  .section { display: none; }
-  .section.active { display: block; animation: fadeIn 0.3s ease; }
-
-  .glass-card { 
-    background: var(--card-bg); border-radius: var(--radius-lg); 
-    padding: 16px; margin-bottom: 16px; border: 1px solid var(--card-border);
-    backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
-    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.2);
-  }
-  
-  /* План */
-  .day-row { margin-bottom: 16px; }
-  .day-title { font-size: 13px; color: var(--text-muted); margin-bottom: 8px; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; padding-left: 4px; }
-  .day-slots { display: flex; flex-direction: column; gap: 8px; }
-  .slot { 
-    background: rgba(255, 255, 255, 0.04); border-radius: var(--radius-md); 
-    padding: 14px 16px; display: flex; justify-content: space-between; align-items: center; 
-    cursor: pointer; border: 1px solid transparent; transition: all 0.2s ease;
-  }
-  .slot:active { transform: scale(0.97); background: rgba(255, 255, 255, 0.08); }
-  .slot.empty { border: 1px dashed rgba(255, 255, 255, 0.15); color: var(--text-muted); background: transparent; }
-  .slot .meal-type { font-size: 11px; color: var(--text-muted); margin-bottom: 4px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; }
-  .slot .meal-name { font-size: 15px; font-weight: 600; color: var(--text); }
-  .slot.empty .meal-name { color: var(--text-muted); font-weight: 500; }
-  .meal-remove { color: var(--danger); font-size: 18px; padding: 4px 8px; border-radius: 8px; background: rgba(252, 165, 165, 0.1); transition: background 0.2s; }
-  .meal-remove:active { background: rgba(252, 165, 165, 0.2); }
-
-  /* Рецепты */
-  .recipe-card { 
-    background: var(--card-bg); border-radius: var(--radius-lg); 
-    padding: 18px; margin-bottom: 12px; border: 1px solid var(--card-border); 
-    cursor: pointer; backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
-    transition: all 0.2s ease; position: relative; overflow: hidden;
-  }
-  .recipe-card:active { transform: scale(0.98); background: rgba(255, 255, 255, 0.05); }
-  .recipe-name { font-size: 17px; font-weight: 700; margin-bottom: 6px; }
-  .recipe-desc { font-size: 13px; color: var(--text-muted); margin-bottom: 12px; line-height: 1.5; }
-  .recipe-meta { display: flex; justify-content: space-between; font-size: 12px; font-weight: 600; }
-  .recipe-macros { color: var(--success); }
-  .recipe-price { color: var(--warning); }
-
-  /* Холодильник */
-  .fridge-input-wrap { display: flex; gap: 8px; margin-bottom: 16px; }
-  .fridge-input-wrap input {
-    flex: 1; padding: 14px; font-size: 15px; border-radius: var(--radius-md);
-    background: rgba(255, 255, 255, 0.05); border: 1px solid var(--card-border);
-    color: #fff; outline: none;
-  }
-  .fridge-input-wrap input:focus { border-color: var(--accent); }
-  .fridge-input-wrap button {
-    padding: 0 20px; border-radius: var(--radius-md); border: none;
-    background: var(--accent); color: #fff; font-weight: 600; cursor: pointer;
-  }
-  .ingredient-chips { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
-  .chip { 
-    background: rgba(59, 130, 246, 0.2); color: var(--accent); 
-    padding: 8px 12px; border-radius: 20px; font-size: 14px; font-weight: 600;
-    display: flex; align-items: center; gap: 6px;
-  }
-  .chip span { cursor: pointer; font-size: 16px; opacity: 0.7; }
-  .chip span:active { opacity: 1; }
-
-  .badge-can { background: rgba(74, 222, 128, 0.15); color: var(--success); padding: 4px 8px; border-radius: 6px; font-size: 11px; font-weight: 700; display: inline-block; margin-bottom: 8px; }
-  .badge-need { background: rgba(245, 158, 11, 0.15); color: var(--warning); padding: 4px 8px; border-radius: 6px; font-size: 11px; font-weight: 700; display: inline-block; margin-bottom: 8px; }
-
-  /* Список покупок */
-  .shopping-list { list-style: none; }
-  .shopping-item { display: flex; align-items: flex-start; padding: 14px 0; border-bottom: 1px solid var(--card-border); gap: 12px; transition: all 0.3s ease; }
-  .shopping-item:last-child { border-bottom: none; }
-  .shopping-item input[type="checkbox"] { width: 24px; height: 24px; accent-color: var(--accent); cursor: pointer; margin-top: 2px; border-radius: 6px; }
-  .shopping-item label { flex: 1; font-size: 15px; cursor: pointer; line-height: 1.4; font-weight: 500; }
-  .shopping-item.checked label { text-decoration: line-through; color: var(--text-muted); }
-  .shopping-brand { font-size: 11px; color: var(--text-muted); display: block; margin-top: 4px; font-weight: 400; }
-  .shopping-qty { font-size: 13px; color: var(--warning); margin-left: 6px; font-weight: 700; }
-  .total-price { margin-top: 20px; text-align: right; font-size: 18px; font-weight: 800; color: var(--warning); padding-top: 16px; border-top: 1px solid var(--card-border); }
-
-  /* Модалка */
-  .modal-bg {
-    position: fixed; inset: 0; background: rgba(0,0,0,0.8);
-    display: none; align-items: flex-end; z-index: 200;
-    backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
-    opacity: 0; transition: opacity 0.3s ease;
-  }
-  .modal-bg.show { display: flex; opacity: 1; }
-  .modal {
-    background: #151519; width: 100%; border-radius: 24px 24px 0 0;
-    padding: 24px 16px calc(24px + env(safe-area-inset-bottom));
-    max-height: 85vh; overflow-y: auto; animation: slideUp 0.3s cubic-bezier(0.2, 0.9, 0.3, 1);
-    border-top: 1px solid var(--card-border);
-  }
-  .modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
-  .modal-header h2 { font-size: 20px; font-weight: 700; }
-  .close-btn { background: rgba(255,255,255,0.1); border: none; color: #fff; width: 36px; height: 36px; border-radius: 50%; font-size: 16px; cursor: pointer; display: flex; align-items: center; justify-content: center; transition: background 0.2s; }
-  .close-btn:active { background: rgba(255,255,255,0.2); }
-  .modal-recipe { padding: 16px; border-bottom: 1px solid var(--card-border); cursor: pointer; border-radius: 12px; transition: background 0.2s; }
-  .modal-recipe:last-child { border-bottom: none; }
-  .modal-recipe:active { background: rgba(255,255,255,0.05); }
-
-  /* FAB */
-  .fab {
-    position: fixed; bottom: max(20px, env(safe-area-inset-bottom)); left: 16px; right: 16px;
-    background: var(--accent-gradient); color: #fff; border: none; padding: 18px;
-    border-radius: 18px; font-size: 16px; font-weight: 700; cursor: pointer;
-    text-align: center; box-shadow: 0 8px 24px rgba(37,99,235,0.4);
-    z-index: 100; transition: transform 0.2s, box-shadow 0.2s;
-  }
-  .fab:active { transform: scale(0.97); box-shadow: 0 4px 12px rgba(37,99,235,0.3); }
-</style>
-</head>
-<body>
-
-<div class="header animate-in">
-  <h1>🍔 Меню</h1>
-  <p class="subtitle">Умный планировщик</p>
-</div>
-
-<div class="tabs animate-in">
-  <button class="tab active" onclick="switchTab('plan', this)">План</button>
-  <button class="tab" onclick="switchTab('fridge', this)">Холодильник</button>
-  <button class="tab" onclick="switchTab('recipes', this)">Все</button>
-</div>
-
-<!-- ПЛАН -->
-<div id="section-plan" class="section active">
-  <div id="weeklyPlan"></div>
-</div>
-
-<!-- ХОЛОДИЛЬНИК -->
-<div id="section-fridge" class="section">
-  <div class="glass-card">
-    <div class="fridge-input-wrap">
-      <input type="text" id="fridgeInput" placeholder="Например: яйца, макароны, сосиски" onkeydown="if(event.key==='Enter')addFridgeItem()">
-      <button onclick="addFridgeItem()">Добавить</button>
-    </div>
-    <div class="ingredient-chips" id="fridgeChips"></div>
-  </div>
-  <div id="fridgeRecipes"></div>
-</div>
-
-<!-- ВСЕ РЕЦЕПТЫ -->
-<div id="section-recipes" class="section">
-  <div id="recipesList"></div>
-</div>
-
-<!-- СПИСОК ПОКУПОК -->
-<div id="section-shopping" class="section" style="display:none;">
-  <div class="glass-card">
-    <h2 style="margin-bottom:16px; font-size:20px;">🛒 Список покупок</h2>
-    <ul class="shopping-list" id="shoppingList"></ul>
-    <div class="total-price" id="totalPrice"></div>
-  </div>
-  <button class="fab" onclick="switchTab('plan', document.querySelectorAll('.tab')[0])">Назад к плану</button>
-</div>
-
-<button class="fab" id="fabBtn" onclick="showShoppingList()" style="display:none;">🛒 Список покупок</button>
-
-<!-- МОДАЛКА -->
-<div class="modal-bg" id="modal" onclick="if(event.target===this)closeModal()">
-  <div class="modal">
-    <div class="modal-header">
-      <h2 id="modalTitle">Выбери блюдо</h2>
-      <button class="close-btn" onclick="closeModal()">✕</button>
-    </div>
-    <div id="modalRecipes"></div>
-  </div>
-</div>
-
-<script>
-// ============ МАКСИМАЛЬНАЯ БАЗА РЕЦЕПТОВ ============
+/* ========== БАЗА РЕЦЕПТОВ ========== */
 const RECIPES = [
-  // Завтраки
-  { id: 'omlet', name: 'Омлет с овощами', desc: 'Быстрый завтрак за 5 минут.', ingredients: [['яйца', 'Яйцо куриное SPAR, 10 шт', 109.90, 2], ['помидоры', 'Томат черри, 250 г', 109.90, 0.3], ['масло', 'Масло растительное', 99.90, 0.1]], macros: '250 ккал', price: 40 },
-  { id: 'syrniki', name: 'Сырники', desc: 'Домашний творожный завтрак.', ingredients: [['творог', 'Творог Простоквашино, 200 г', 39.90, 1], ['яйца', 'Яйцо куриное SPAR, 10 шт', 109.90, 1], ['мука', 'Мука пшеничная, 2 кг', 89.90, 0.1], ['масло', 'Масло растительное', 99.90, 0.1]], macros: '320 ккал', price: 65 },
-  { id: 'ovsyanaya', name: 'Овсянка с бананом', desc: 'Полезная каша на воде.', ingredients: [['овсянка', 'Хлопья овсяные, 500 г', 79.90, 0.1], ['банан', 'Банан', 89.90, 1]], macros: '200 ккал', price: 25 },
-  { id: 'bliny', name: 'Блины', desc: 'Тонкие блины на молоке.', ingredients: [['мука', 'Мука пшеничная, 2 кг', 89.90, 0.2], ['молоко', 'Молоко Простоквашино, 900 мл', 89.90, 0.5], ['яйца', 'Яйцо куриное SPAR, 10 шт', 109.90, 1], ['масло', 'Масло растительное', 99.90, 0.1]], macros: '250 ккал', price: 45 },
-
-  // Обеды / Ужины
-  { id: 'grechka', name: 'Гречка с грудкой', desc: 'Сытный обед, идеально для спорта.', ingredients: [['гречка', 'Крупа гречневая, 800 г', 89.90, 0.15], ['курица', 'Грудка куриная, 1 кг', 350.00, 0.15]], macros: '350 ккал', price: 64 },
-  { id: 'pasta', name: 'Макароны с сосисками', desc: 'Простой и быстрый ужин.', ingredients: [['макароны', 'Макароны Makfa, 400 г', 44.90, 0.5], ['сосиски', 'Сосиски Вязанка, 330 г', 139.90, 0.6]], macros: '450 ккал', price: 66 },
-  { id: 'rice', name: 'Рис с минтаем', desc: 'Полезный ужин, богатый белком.', ingredients: [['рис', 'Рис, 800 г', 99.90, 0.15], ['минтай', 'Минтай, 1 кг', 199.90, 0.2]], macros: '300 ккал', price: 55 },
-  { id: 'kartoshka', name: 'Жареная картошка с луком', desc: 'Классика на ужин.', ingredients: [['картошка', 'Картофель, 1 кг', 49.90, 0.5], ['лук', 'Лук, 1 кг', 39.90, 1], ['масло', 'Масло растительное', 99.90, 0.2]], macros: '300 ккал', price: 35 },
-  { id: 'kurinaya_pech', name: 'Куриные бедра в духовке', desc: 'Запеченные бедра с приправами.', ingredients: [['курица', 'Бедра куриные, 1 кг', 280.00, 0.5], ['картошка', 'Картофель, 1 кг', 49.90, 0.3]], macros: '400 ккал', price: 90 },
-  { id: 'plov', name: 'Плов с курицей', desc: 'Вкусный домашний плов.', ingredients: [['рис', 'Рис, 800 г', 99.90, 0.2], ['курица', 'Курица, 1 кг', 300.00, 0.3], ['морковь', 'Морковь, 1 кг', 39.90, 2], ['лук', 'Лук, 1 кг', 39.90, 1]], macros: '450 ккал', price: 85 },
-  { id: 'kotleti', name: 'Котлеты с пюре', desc: 'Домашние котлеты.', ingredients: [['фарш', 'Фарш свино-говяжий, 500 г', 250.00, 1], ['яйца', 'Яйцо куриное SPAR, 10 шт', 109.90, 1], ['картошка', 'Картофель, 1 кг', 49.90, 0.5], ['молоко', 'Молоко Простоквашино, 900 мл', 89.90, 0.2]], macros: '500 ккал', price: 120 },
-  { id: 'makaron_po_flotski', name: 'Макароны по-флотски', desc: 'Макароны с фаршем.', ingredients: [['макароны', 'Макароны Makfa, 400 г', 44.90, 0.5], ['фарш', 'Фарш свино-говяжий, 500 г', 250.00, 0.5], ['лук', 'Лук, 1 кг', 39.90, 1]], macros: '420 ккал', price: 85 },
-  { id: 'tushenaya_kapusta', name: 'Тушеная капуста с сосисками', desc: 'Бюджетное и сытное блюдо.', ingredients: [['капуста', 'Капуста, 1 кг', 39.90, 0.5], ['сосиски', 'Сосиски Вязанка, 330 г', 139.90, 0.5], ['лук', 'Лук, 1 кг', 39.90, 1]], macros: '220 ккал', price: 60 },
-
-  // Супы и салаты
-  { id: 'soup', name: 'Суп из капусты', desc: 'Лёгкий и дешёвый суп.', ingredients: [['капуста', 'Капуста, 1 кг', 39.90, 0.2], ['картошка', 'Картофель, 1 кг', 49.90, 2], ['морковь', 'Морковь, 1 кг', 39.90, 1], ['лук', 'Лук, 1 кг', 39.90, 1]], macros: '150 ккал', price: 30 },
-  { id: 'borsh', name: 'Борщ', desc: 'Наваристый красный суп.', ingredients: [['свекла', 'Свекла, 1 кг', 45.00, 1], ['капуста', 'Капуста, 1 кг', 39.90, 0.3], ['картошка', 'Картофель, 1 кг', 49.90, 2], ['морковь', 'Морковь, 1 кг', 39.90, 1], ['лук', 'Лук, 1 кг', 39.90, 1]], macros: '180 ккал', price: 50 },
-  { id: 'salad', name: 'Салат из капусты', desc: 'Витаминный гарнир.', ingredients: [['капуста', 'Капуста, 1 кг', 39.90, 0.15], ['морковь', 'Морковь, 1 кг', 39.90, 1], ['масло', 'Масло растительное', 99.90, 0.1]], macros: '100 ккал', price: 20 },
-  { id: 'vinegret', name: 'Винегрет', desc: 'Классический овощной салат.', ingredients: [['свекла', 'Свекла, 1 кг', 45.00, 1], ['картошка', 'Картофель, 1 кг', 49.90, 0.3], ['морковь', 'Морковь, 1 кг', 39.90, 1], ['огурец', 'Огурцы соленые', 89.90, 0.5]], macros: '130 ккал', price: 40 },
-  { id: 'grech_salat', name: 'Салат с курицей и огурцом', desc: 'Белковый салат.', ingredients: [['курица', 'Грудка куриная, 1 кг', 350.00, 0.2], ['огурец', 'Огурцы свежие, 500 г', 79.90, 1], ['салат', 'Листья салата', 89.90, 0.5]], macros: '200 ккал', price: 70 },
-
-  // Перекусы
-  { id: 'tvorog', name: 'Творог с бананом', desc: 'Перекус без готовки.', ingredients: [['творог', 'Творог Простоквашино, 200 г', 39.90, 1], ['банан', 'Банан', 89.90, 1]], macros: '300 ккал', price: 85 },
-  { id: 'yaichnoy_salat', name: 'Салат из яиц и сыра', desc: 'Быстрый и сытный перекус.', ingredients: [['яйца', 'Яйцо куриное SPAR, 10 шт', 109.90, 2], ['сыр', 'Сыр Российский, 200 г', 189.90, 0.5], ['майонез', 'Майонез, 400 г', 99.90, 0.1]], macros: '280 ккал', price: 60 },
-  { id: 'buterbrod', name: 'Бутерброд с колбасой и сыром', desc: 'Быстрый перекус.', ingredients: [['хлеб', 'Хлеб белый, 400 г', 45.00, 0.2], ['колбаса', 'Колбаса вареная, 400 г', 180.00, 0.2], ['сыр', 'Сыр Российский, 200 г', 189.90, 0.2]], macros: '350 ккал', price: 50 },
-
-  // Гарниры
-  { id: 'pure', name: 'Картофельное пюре', desc: 'Классический гарнир.', ingredients: [['картошка', 'Картофель, 1 кг', 49.90, 0.5], ['молоко', 'Молоко Простоквашино, 900 мл', 89.90, 0.2], ['масло', 'Масло сливочное, 180 г', 139.90, 0.1]], macros: '200 ккал', price: 45 },
-  { id: 'makaron_syr', name: 'Макароны с сыром', desc: 'Быстрый гарнир.', ingredients: [['макароны', 'Макароны Makfa, 400 г', 44.90, 0.5], ['сыр', 'Сыр Российский, 200 г', 189.90, 0.2], ['масло', 'Масло сливочное, 180 г', 139.90, 0.1]], macros: '380 ккал', price: 55 },
-  { id: 'grechka_maslo', name: 'Гречка с маслом', desc: 'Простой гарнир.', ingredients: [['гречка', 'Крупа гречневая, 800 г', 89.90, 0.2], ['масло', 'Масло сливочное, 180 г', 139.90, 0.1]], macros: '250 ккал', price: 30 },
-  { id: 'ovosh_zapek', name: 'Запеченные овощи', desc: 'Полезный гарнир.', ingredients: [['кабачок', 'Кабачки, 1 кг', 89.90, 0.5], ['баклажан', 'Баклажаны, 1 кг', 99.90, 0.5], ['помидоры', 'Томаты, 500 г', 89.90, 0.5]], macros: '120 ккал', price: 70 },
-
-  // Супы (доп)
-  { id: 'kur_soup', name: 'Куриный суп с лапшой', desc: 'Легкий и сытный бульон.', ingredients: [['курица', 'Курица, 1 кг', 300.00, 0.3], ['макароны', 'Лапша, 400 г', 44.90, 0.2], ['морковь', 'Морковь, 1 кг', 39.90, 1]], macros: '200 ккал', price: 80 },
-  { id: 'grib_soup', name: 'Грибной суп', desc: 'Ароматный суп с шампиньонами.', ingredients: [['грибы', 'Шампиньоны, 500 г', 149.90, 0.5], ['картошка', 'Картофель, 1 кг', 49.90, 2], ['лук', 'Лук, 1 кг', 39.90, 1]], macros: '140 ккал', price: 60 },
-  
-  // Салаты (доп)
-  { id: 'grech_salat2', name: 'Греческий салат', desc: 'Свежий салат с сыром.', ingredients: [['огурец', 'Огурцы свежие, 500 г', 79.90, 1], ['помидоры', 'Томаты, 500 г', 89.90, 1], ['сыр', 'Сыр Фета, 200 г', 199.90, 0.5], ['салат', 'Листья салата', 89.90, 0.5]], macros: '180 ккал', price: 100 },
-  { id: 'morkov_salat', name: 'Морковь по-корейски', desc: 'Острая закуска.', ingredients: [['морковь', 'Морковь, 1 кг', 39.90, 0.3], ['чеснок', 'Чеснок, 1 уп.', 39.90, 0.1], ['масло', 'Масло растительное', 99.90, 0.1]], macros: '150 ккал', price: 25 },
-  
-  // Десерты
-  { id: 'sharlotka', name: 'Шарлотка с яблоками', desc: 'Простой яблочный пирог.', ingredients: [['яблоко', 'Яблоки, 1 кг', 89.90, 0.3], ['яйца', 'Яйцо куриное SPAR, 10 шт', 109.90, 3], ['мука', 'Мука пшеничная, 2 кг', 89.90, 0.2], ['сахар', 'Сахар, 1 кг', 59.90, 0.2]], macros: '250 ккал', price: 70 },
-  { id: 'banan_smoothie', name: 'Банановый смузи', desc: 'Быстрый и вкусный напиток.', ingredients: [['банан', 'Банан', 89.90, 1], ['молоко', 'Молоко Простоквашино, 900 мл', 89.90, 0.2]], macros: '150 ккал', price: 30 }
+  { id:'omlet', name:'Омлет с овощами', desc:'Быстрый завтрак за 5 минут.', ingredients:[['яйца','Яйцо куриное SPAR, 10 шт',109.90,2],['помидоры','Томат черри, 250 г',109.90,0.3],['масло','Масло растительное',99.90,0.1]], macros:'250 ккал', price:40 },
+  { id:'syrniki', name:'Сырники', desc:'Домашний творожный завтрак.', ingredients:[['творог','Творог Простоквашино, 200 г',39.90,1],['яйца','Яйцо куриное SPAR, 10 шт',109.90,1],['мука','Мука пшеничная, 2 кг',89.90,0.1],['масло','Масло растительное',99.90,0.1]], macros:'320 ккал', price:65 },
+  { id:'ovsyanaya', name:'Овсянка с бананом', desc:'Полезная каша на воде.', ingredients:[['овсянка','Хлопья овсяные, 500 г',79.90,0.1],['банан','Банан',89.90,1]], macros:'200 ккал', price:25 },
+  { id:'bliny', name:'Блины', desc:'Тонкие блины на молоке.', ingredients:[['мука','Мука пшеничная, 2 кг',89.90,0.2],['молоко','Молоко Простоквашино, 900 мл',89.90,0.5],['яйца','Яйцо куриное SPAR, 10 шт',109.90,1],['масло','Масло растительное',99.90,0.1]], macros:'250 ккал', price:45 },
+  { id:'grechka', name:'Гречка с грудкой', desc:'Сытный обед, идеально для спорта.', ingredients:[['гречка','Крупа гречневая, 800 г',89.90,0.15],['курица','Грудка куриная, 1 кг',350.00,0.15]], macros:'350 ккал', price:64 },
+  { id:'pasta', name:'Макароны с сосисками', desc:'Простой и быстрый ужин.', ingredients:[['макароны','Макароны Makfa, 400 г',44.90,0.5],['сосиски','Сосиски Вязанка, 330 г',139.90,0.6]], macros:'450 ккал', price:66 },
+  { id:'rice', name:'Рис с минтаем', desc:'Полезный ужин, богатый белком.', ingredients:[['рис','Рис, 800 г',99.90,0.15],['минтай','Минтай, 1 кг',199.90,0.2]], macros:'300 ккал', price:55 },
+  { id:'kartoshka', name:'Жареная картошка с луком', desc:'Классика на ужин.', ingredients:[['картошка','Картофель, 1 кг',49.90,0.5],['лук','Лук, 1 кг',39.90,1],['масло','Масло растительное',99.90,0.2]], macros:'300 ккал', price:35 },
+  { id:'plov', name:'Плов с курицей', desc:'Вкусный домашний плов.', ingredients:[['рис','Рис, 800 г',99.90,0.2],['курица','Курица, 1 кг',300.00,0.3],['морковь','Морковь, 1 кг',39.90,2],['лук','Лук, 1 кг',39.90,1]], macros:'450 ккал', price:85 },
+  { id:'kotleti', name:'Котлеты с пюре', desc:'Домашние котлеты.', ingredients:[['фарш','Фарш свино-говяжий, 500 г',250.00,1],['яйца','Яйцо куриное SPAR, 10 шт',109.90,1],['картошка','Картофель, 1 кг',49.90,0.5],['молоко','Молоко Простоквашино, 900 мл',89.90,0.2]], macros:'500 ккал', price:120 },
+  { id:'soup', name:'Суп из капусты', desc:'Лёгкий и дешёвый суп.', ingredients:[['капуста','Капуста, 1 кг',39.90,0.2],['картошка','Картофель, 1 кг',49.90,2],['морковь','Морковь, 1 кг',39.90,1],['лук','Лук, 1 кг',39.90,1]], macros:'150 ккал', price:30 },
+  { id:'borsh', name:'Борщ', desc:'Наваристый красный суп.', ingredients:[['капуста','Капуста, 1 кг',39.90,0.3],['картошка','Картофель, 1 кг',49.90,2],['морковь','Морковь, 1 кг',39.90,1],['лук','Лук, 1 кг',39.90,1]], macros:'180 ккал', price:50 },
+  { id:'salad', name:'Салат из капусты', desc:'Витаминный гарнир.', ingredients:[['капуста','Капуста, 1 кг',39.90,0.15],['морковь','Морковь, 1 кг',39.90,1],['масло','Масло растительное',99.90,0.1]], macros:'100 ккал', price:20 },
+  { id:'tvorog', name:'Творог с бананом', desc:'Перекус без готовки.', ingredients:[['творог','Творог Простоквашино, 200 г',39.90,1],['банан','Банан',89.90,1]], macros:'300 ккал', price:85 },
+  { id:'pure', name:'Картофельное пюре', desc:'Классический гарнир.', ingredients:[['картошка','Картофель, 1 кг',49.90,0.5],['молоко','Молоко Простоквашино, 900 мл',89.90,0.2],['масло','Масло сливочное, 180 г',139.90,0.1]], macros:'200 ккал', price:45 },
+  { id:'kur_soup', name:'Куриный суп с лапшой', desc:'Лёгкий и сытный бульон.', ingredients:[['курица','Курица, 1 кг',300.00,0.3],['макароны','Лапша, 400 г',44.90,0.2],['морковь','Морковь, 1 кг',39.90,1]], macros:'200 ккал', price:80 },
 ];
 
-// ============ ЛОГИКА ============
-const DAYS = ['Понедельник', 'Вторник', 'Среда', 'Четверг', 'Пятница', 'Суббота', 'Воскресенье'];
-const MEAL_TYPES = ['Завтрак', 'Обед', 'Ужин'];
+const DAYS = ['Понедельник','Вторник','Среда','Четверг','Пятница','Суббота','Воскресенье'];
+const MEAL_TYPES = ['Завтрак','Обед','Ужин'];
 
+/* ========== СОСТОЯНИЕ ========== */
+let settings = JSON.parse(localStorage.getItem('food_settings')) || { weight:70, height:175, age:25, gender:'male', goal:'maintain' };
+let todayFood = JSON.parse(localStorage.getItem('food_today')) || [];
+let todayDate = new Date().toISOString().split('T')[0];
 let plan = JSON.parse(localStorage.getItem('menu_plan')) || {};
 let fridge = JSON.parse(localStorage.getItem('menu_fridge')) || [];
 let selectedSlot = null;
+let norm = { cal:0, p:0, f:0, c:0 };
 
-DAYS.forEach(day => {
-  if (!plan[day]) plan[day] = { 'Завтрак': null, 'Обед': null, 'Ужин': null };
-});
+if (localStorage.getItem('food_date') !== todayDate) {
+  todayFood = []; localStorage.setItem('food_today', JSON.stringify(todayFood)); localStorage.setItem('food_date', todayDate);
+}
+DAYS.forEach(day => { if (!plan[day]) plan[day] = { 'Завтрак':null, 'Обед':null, 'Ужин':null }; });
 
-function savePlan() { localStorage.setItem('menu_plan', JSON.stringify(plan)); renderPlan(); updateFab(); }
-function saveFridge() { localStorage.setItem('menu_fridge', JSON.stringify(fridge)); renderFridge(); }
+const fmt = n => new Intl.NumberFormat('ru-RU').format(Math.round(n));
 
+/* ========== НАВИГАЦИЯ ========== */
 function switchTab(tab, el) {
-  document.querySelectorAll('.section').forEach(s => s.style.display = 'none');
-  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
-  
-  if (tab === 'shopping') {
-    document.getElementById('section-shopping').style.display = 'block';
-    document.getElementById('fabBtn').style.display = 'none';
-    document.querySelector('.tabs').style.display = 'none';
-    renderShoppingList();
-    if(navigator.vibrate) navigator.vibrate(10);
-    return;
-  }
-
-  document.querySelector('.tabs').style.display = 'flex';
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
   document.getElementById('section-' + tab).classList.add('active');
-  document.getElementById('section-' + tab).style.display = 'block';
-  
-  if (el) {
-    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
-    el.classList.add('active');
-    if(navigator.vibrate) navigator.vibrate(5);
-  }
-
-  if (tab === 'recipes') renderRecipes();
-  if (tab === 'plan') { renderPlan(); updateFab(); }
+  el.classList.add('active');
+  if (tab === 'home') renderHome();
+  if (tab === 'diary') renderDiary();
+  if (tab === 'plan') renderPlan();
   if (tab === 'fridge') renderFridge();
+  if (tab === 'shopping') renderShopping();
+  if (tab === 'profile') loadProfile();
 }
 
-// --- ПЛАН ---
-function renderPlan() {
-  const container = document.getElementById('weeklyPlan');
-  container.innerHTML = '';
-  DAYS.forEach((day, index) => {
-    const dayDiv = document.createElement('div');
-    dayDiv.className = 'day-row animate-in';
-    dayDiv.style.animationDelay = (index * 0.05) + 's';
-    
-    let slotsHtml = '';
-    MEAL_TYPES.forEach(meal => {
-      const recipeId = plan[day][meal];
-      const recipe = RECIPES.find(r => r.id === recipeId);
-      if (recipe) {
-        slotsHtml += `
-          <div class="slot" onclick="openModal('${day}', '${meal}')">
-            <div><div class="meal-type">${meal}</div><div class="meal-name">${recipe.name}</div></div>
-            <div class="meal-remove" onclick="event.stopPropagation(); removeMeal('${day}', '${meal}')">✕</div>
-          </div>`;
-      } else {
-        slotsHtml += `
-          <div class="slot empty" onclick="openModal('${day}', '${meal}')">
-            <div><div class="meal-type">${meal}</div><div class="meal-name">+ Добавить</div></div>
-          </div>`;
-      }
-    });
-    dayDiv.innerHTML = `<div class="day-title">${day}</div><div class="day-slots">${slotsHtml}</div>`;
-    container.appendChild(dayDiv);
-  });
+/* ========== НОРМА КБЖУ ========== */
+function calculateNorm() {
+  const { weight, height, age, gender, goal } = settings;
+  let bmr = 10*weight + 6.25*height - 5*age + (gender === 'male' ? 5 : -161);
+  let tdee = bmr * 1.375;
+  if (goal === 'lose') tdee *= 0.8;
+  else if (goal === 'gain') tdee *= 1.15;
+  norm.cal = Math.round(tdee);
+  norm.p = Math.round((norm.cal * 0.3) / 4);
+  norm.f = Math.round((norm.cal * 0.25) / 9);
+  norm.c = Math.round((norm.cal * 0.45) / 4);
 }
 
-// --- ХОЛОДИЛЬНИК ---
-function addFridgeItem() {
-  const input = document.getElementById('fridgeInput');
-  const text = input.value.trim().toLowerCase();
-  if (!text) return;
-  
-  const items = text.split(',').map(i => i.trim()).filter(Boolean);
-  items.forEach(item => {
-    if (!fridge.includes(item)) fridge.push(item);
-  });
-  
-  input.value = '';
-  saveFridge();
-  if(navigator.vibrate) navigator.vibrate(10);
-}
-
-function removeFridgeItem(item) {
-  fridge = fridge.filter(i => i !== item);
-  saveFridge();
-  if(navigator.vibrate) navigator.vibrate([10, 30, 10]);
-}
-
-function renderFridge() {
-  const chipsContainer = document.getElementById('fridgeChips');
-  chipsContainer.innerHTML = fridge.map(item => `
-    <div class="chip">${item} <span onclick="removeFridgeItem('${item}')">✕</span></div>
-  `).join('');
-
-  const container = document.getElementById('fridgeRecipes');
-  container.innerHTML = '';
-
-  if (fridge.length === 0) {
-    container.innerHTML = '<div style="color:var(--text-muted); text-align:center; padding:20px;">Добавь продукты, и я подберу рецепты!</div>';
-    return;
+/* ========== ПАРСЕР ЕДЫ ========== */
+function parseFoodInput(text) {
+  let lower = text.toLowerCase();
+  let globalGrams = null, quantity = null;
+  const wm = lower.match(/(\d+(?:[.,]\d+)?)\s*(?:г|гр|грамм|кг|килограмм)/);
+  if (wm) {
+    let val = parseFloat(wm[1].replace(',', '.'));
+    if (wm[0].includes('кг')) val *= 1000;
+    globalGrams = val; lower = lower.replace(wm[0], ' ');
   }
-
-  const canCook = [];
-  const needBuy = [];
-
-  RECIPES.forEach(recipe => {
-    const missing = [];
-    recipe.ingredients.forEach(([name]) => {
-      const hasIt = fridge.some(f => name.includes(f) || f.includes(name) || name.split(' ').some(word => f.includes(word)));
-      if (!hasIt) missing.push(name);
-    });
-
-    if (missing.length === 0) {
-      canCook.push({ recipe, missing: [] });
-    } else {
-      needBuy.push({ recipe, missing });
+  if (!globalGrams) {
+    const qm = lower.match(/(\d+)\s*(?:шт|штуки|штук|порции|порция)?/);
+    if (qm) { quantity = parseInt(qm[1]); lower = lower.replace(qm[0], ' '); }
+  }
+  lower = lower.replace(/[^а-яёa-z\s,]/gi, ' ').replace(/\s+/g, ' ').trim();
+  const parts = lower.split(/,|\s+с\s+|\s+и\s+|\s+со\s+/).map(p => p.trim()).filter(Boolean);
+  const found = [];
+  for (const part of parts) {
+    let best = null, len = 0;
+    for (const key of Object.keys(FOOD_DB)) {
+      if ((part.includes(key) || key.includes(part)) && key.length > len) { best = key; len = key.length; }
     }
-  });
-
-  if (canCook.length > 0) {
-    container.innerHTML += `<h3 style="font-size:14px; color:var(--text-muted); margin: 16px 0 8px 4px; text-transform:uppercase;">Можно готовить сейчас</h3>`;
-    canCook.forEach((item, index) => {
-      container.innerHTML += `
-        <div class="recipe-card animate-in" style="animation-delay: ${index * 0.05}s; border-color: rgba(74, 222, 128, 0.3);" onclick="openModalForRecipe('${item.recipe.id}')">
-          <div class="badge-can">✅ Всё есть</div>
-          <div class="recipe-name">${item.recipe.name}</div>
-          <div class="recipe-desc">${item.recipe.desc}</div>
-          <div class="recipe-meta">
-            <span class="recipe-macros">${item.recipe.macros}</span>
-            <span class="recipe-price">~${item.recipe.price} ₽</span>
-          </div>
-        </div>
-      `;
+    if (best && !found.includes(best)) found.push(best);
+  }
+  if (found.length === 0) {
+    let best = null, len = 0;
+    for (const key of Object.keys(FOOD_DB)) {
+      if (lower.includes(key) && key.length > len) { best = key; len = key.length; }
+    }
+    if (best) found.push(best);
+  }
+  if (found.length === 0) return [];
+  if (globalGrams) {
+    const per = Math.round(globalGrams / found.length);
+    return found.map(p => ({ product: p, grams: per }));
+  }
+  if (quantity) {
+    return found.map(p => {
+      const db = FOOD_DB[p];
+      const w = db.unitWeight ? db.unitWeight * quantity : (db.defaultWeight || 100);
+      return { product: p, grams: w };
     });
   }
-
-  if (needBuy.length > 0) {
-    container.innerHTML += `<h3 style="font-size:14px; color:var(--text-muted); margin: 24px 0 8px 4px; text-transform:uppercase;">Нужно докупить</h3>`;
-    needBuy.forEach((item, index) => {
-      container.innerHTML += `
-        <div class="recipe-card animate-in" style="animation-delay: ${index * 0.05}s" onclick="openModalForRecipe('${item.recipe.id}')">
-          <div class="badge-need">🛒 Не хватает: ${item.missing.join(', ')}</div>
-          <div class="recipe-name" style="opacity:0.7">${item.recipe.name}</div>
-          <div class="recipe-desc">${item.recipe.desc}</div>
-          <div class="recipe-meta">
-            <span class="recipe-macros">${item.recipe.macros}</span>
-            <span class="recipe-price">~${item.recipe.price} ₽</span>
-          </div>
-        </div>
-      `;
-    });
-  }
+  return found.map(p => ({ product: p, grams: FOOD_DB[p].defaultWeight || 100 }));
 }
 
-// --- ОБЩИЕ РЕЦЕПТЫ ---
-function renderRecipes() {
-  const container = document.getElementById('recipesList');
-  container.innerHTML = RECIPES.map((r, index) => `
-    <div class="recipe-card animate-in" style="animation-delay: ${index * 0.02}s" onclick="openModalForRecipe('${r.id}')">
-      <div class="recipe-name">${r.name}</div>
-      <div class="recipe-desc">${r.desc}</div>
-      <div class="recipe-meta">
-        <span class="recipe-macros">${r.macros}</span>
-        <span class="recipe-price">~${r.price} ₽</span>
+function addFood() {
+  const input = document.getElementById('foodInput');
+  const text = input.value.trim();
+  if (!text) return;
+  const parsed = parseFoodInput(text);
+  if (parsed.length === 0) {
+    todayFood.push({ name: text, grams: 100, cal: 150, p: 5, f: 5, c: 15, price: 0 });
+  } else {
+    parsed.forEach(({ product, grams }) => {
+      const db = FOOD_DB[product];
+      const k = grams / 100;
+      todayFood.push({
+        name: product.charAt(0).toUpperCase() + product.slice(1),
+        grams,
+        cal: Math.round(db.cal * k),
+        p: +(db.p * k).toFixed(1),
+        f: +(db.f * k).toFixed(1),
+        c: +(db.c * k).toFixed(1),
+        price: +(db.price * k).toFixed(1)
+      });
+    });
+  }
+  input.value = '';
+  saveFood();
+  renderDiary();
+  renderHome();
+}
+
+function deleteFood(i) {
+  todayFood.splice(i, 1);
+  saveFood();
+  renderDiary();
+  renderHome();
+}
+
+function saveFood() { localStorage.setItem('food_today', JSON.stringify(todayFood)); }
+
+/* ========== ГЛАВНАЯ ========== */
+function renderHome() {
+  let cal=0,p=0,f=0,c=0;
+  todayFood.forEach(it => { cal+=it.cal; p+=it.p; f+=it.f; c+=it.c; });
+  document.getElementById('heroCal').innerHTML = `${cal} <span style="font-size:18px; color:var(--muted); font-weight:600;">ккал</span>`;
+  document.getElementById('heroSub').textContent = `Норма: ${fmt(norm.cal)} ккал`;
+  document.getElementById('heroP').textContent = Math.round(p);
+  document.getElementById('heroF').textContent = Math.round(f);
+  document.getElementById('heroC').textContent = Math.round(c);
+  document.getElementById('heroLeft').textContent = Math.max(0, Math.round(norm.cal - cal));
+
+  updateBar('Cal', cal, norm.cal, 'cal');
+  updateBar('Protein', p, norm.p, 'protein');
+  updateBar('Fat', f, norm.f, 'fat');
+  updateBar('Carb', c, norm.c, 'carb');
+
+  renderAdvice(cal, p, f, c);
+}
+
+function updateBar(key, val, max, cls) {
+  const pct = Math.min(100, Math.round((val / (max || 1)) * 100));
+  document.getElementById('prog' + key).textContent = `${Math.round(val)} / ${max}${cls === 'cal' ? '' : ' г'}`;
+  const bar = document.getElementById('bar' + key);
+  bar.style.width = pct + '%';
+  bar.className = `progress-bar ${cls}` + (val > max ? ' over' : '');
+  const lbl = document.getElementById('prog' + key);
+  lbl.className = 'pval' + (val > max ? ' over' : (val >= max * 0.8 ? ' ok' : ''));
+}
+
+function renderAdvice(cal, p, f, c) {
+  const list = document.getElementById('adviceList');
+  if (todayFood.length === 0) { list.innerHTML = '<div class="advice-item">Добавь еду, чтобы получить советы</div>'; return; }
+  const tips = [];
+  if (cal > norm.cal) tips.push(`🚨 Калорий перебор: <b>${cal} из ${norm.cal}</b>. На ужин лучше что-то лёгкое (салат, творог, кефир).`);
+  else if (cal < norm.cal * 0.5) tips.push(`🍽 Калорий пока мало (<b>${cal} из ${norm.cal}</b>). Не забывай есть.`);
+  if (p < norm.p * 0.7) tips.push(`💪 Белка маловато (<b>${Math.round(p)}г из ${norm.p}г</b>). Добавь яйца, творог или куриную грудку.`);
+  if (f > norm.f * 1.1) tips.push(`🧈 Жиров перебор (<b>${Math.round(f)}г из ${norm.f}г</b>). Убери майонез, масло, колбасу.`);
+  if (c > norm.c * 1.1) tips.push(`🍚 Углеводов много (<b>${Math.round(c)}г из ${norm.c}г</b>). Замени хлеб/макароны на гречку или овощи.`);
+  const hasVeg = todayFood.some(it => ['овощи','салат','огурец','помидор','капуста','морковь','брокколи'].some(k => it.name.toLowerCase().includes(k)));
+  if (!hasVeg) tips.push(`🥦 Сегодня нет овощей. Добавь салат из капусты и моркови — дёшево (~20₽) и полезно.`);
+  tips.push(`💧 Не забудь выпить стакан воды перед следующим приёмом пищи.`);
+  list.innerHTML = tips.map(t => `<div class="advice-item">${t}</div>`).join('');
+}
+
+/* ========== ДНЕВНИК ========== */
+function renderDiary() {
+  const list = document.getElementById('eatenList');
+  if (todayFood.length === 0) { list.innerHTML = '<div class="empty">Пока пусто</div>'; return; }
+  list.innerHTML = todayFood.map((it, i) => `
+    <div class="eaten-item">
+      <div class="eaten-left">
+        <div class="eaten-name">${it.name} <span style="color:var(--muted); font-size:11px;">${it.grams}г</span></div>
+        <div class="eaten-macros">Б:${it.p} Ж:${it.f} У:${it.c} · ${it.price}₽</div>
+      </div>
+      <div class="eaten-right">
+        <div class="eaten-cal">${it.cal} ккал</div>
+        <button class="del-btn" onclick="deleteFood(${i})">✕</button>
       </div>
     </div>
   `).join('');
 }
 
-// --- МОДАЛКИ ---
+/* ========== ПЛАН ========== */
+function savePlan() { localStorage.setItem('menu_plan', JSON.stringify(plan)); }
+function saveFridge() { localStorage.setItem('menu_fridge', JSON.stringify(fridge)); }
+
+function renderPlan() {
+  const c = document.getElementById('weeklyPlan');
+  c.innerHTML = '';
+  DAYS.forEach((day, idx) => {
+    const div = document.createElement('div');
+    div.className = 'day-row';
+    div.style.animation = 'fadeIn 0.3s ease';
+    div.style.animationDelay = (idx * 0.03) + 's';
+    let slots = '';
+    MEAL_TYPES.forEach(meal => {
+      const rid = plan[day][meal];
+      const r = RECIPES.find(x => x.id === rid);
+      if (r) {
+        slots += `<div class="slot" onclick="openModal('${day}','${meal}')">
+          <div><div class="meal-type">${meal}</div><div class="meal-name">${r.name}</div></div>
+          <div class="meal-remove" onclick="event.stopPropagation();removeMeal('${day}','${meal}')">✕</div>
+        </div>`;
+      } else {
+        slots += `<div class="slot empty" onclick="openModal('${day}','${meal}')">
+          <div><div class="meal-type">${meal}</div><div class="meal-name">+ Добавить</div></div>
+        </div>`;
+      }
+    });
+    div.innerHTML = `<div class="day-title">${day}</div><div class="day-slots">${slots}</div>`;
+    c.appendChild(div);
+  });
+}
+
+function removeMeal(day, meal) { plan[day][meal] = null; savePlan(); renderPlan(); }
+
+/* ========== ХОЛОДИЛЬНИК ========== */
+function addFridgeItem() {
+  const inp = document.getElementById('fridgeInput');
+  const txt = inp.value.trim().toLowerCase();
+  if (!txt) return;
+  txt.split(',').map(x => x.trim()).filter(Boolean).forEach(x => { if (!fridge.includes(x)) fridge.push(x); });
+  inp.value = '';
+  saveFridge();
+  renderFridge();
+}
+function removeFridgeItem(item) { fridge = fridge.filter(x => x !== item); saveFridge(); renderFridge(); }
+
+function renderFridge() {
+  const chips = document.getElementById('fridgeChips');
+  chips.innerHTML = fridge.map(x => `<div class="chip">${x} <span onclick="removeFridgeItem('${x}')">✕</span></div>`).join('');
+  const c = document.getElementById('fridgeRecipes');
+  c.innerHTML = '';
+  if (fridge.length === 0) { c.innerHTML = '<div class="empty">Добавь продукты — подберу рецепты</div>'; return; }
+  const can = [], need = [];
+  RECIPES.forEach(r => {
+    const miss = [];
+    r.ingredients.forEach(([name]) => {
+      const has = fridge.some(f => name.includes(f) || f.includes(name) || name.split(' ').some(w => f.includes(w)));
+      if (!has) miss.push(name);
+    });
+    if (miss.length === 0) can.push(r); else need.push({ r, miss });
+  });
+  if (can.length) {
+    c.innerHTML += `<h3 style="font-size:13px; color:var(--muted); margin:8px 0 8px 4px; text-transform:uppercase; letter-spacing:1px;">Можно готовить сейчас</h3>`;
+    can.forEach((r, i) => {
+      c.innerHTML += `<div class="recipe-card" style="border-color:rgba(52,224,161,0.3); animation:fadeIn 0.3s ease; animation-delay:${i*0.03}s" onclick="addRecipeToPlan('${r.id}')">
+        <div class="badge-can">✅ Всё есть</div>
+        <div class="recipe-name">${r.name}</div>
+        <div class="recipe-desc">${r.desc}</div>
+        <div class="recipe-meta"><span class="recipe-macros">${r.macros}</span><span class="recipe-price">~${r.price} ₽</span></div>
+      </div>`;
+    });
+  }
+  if (need.length) {
+    c.innerHTML += `<h3 style="font-size:13px; color:var(--muted); margin:20px 0 8px 4px; text-transform:uppercase; letter-spacing:1px;">Нужно докупить</h3>`;
+    need.forEach(({ r, miss }, i) => {
+      c.innerHTML += `<div class="recipe-card" style="animation:fadeIn 0.3s ease; animation-delay:${i*0.03}s" onclick="addRecipeToPlan('${r.id}')">
+        <div class="badge-need">🛒 Не хватает: ${miss.join(', ')}</div>
+        <div class="recipe-name" style="opacity:0.7">${r.name}</div>
+        <div class="recipe-desc">${r.desc}</div>
+        <div class="recipe-meta"><span class="recipe-macros">${r.macros}</span><span class="recipe-price">~${r.price} ₽</span></div>
+      </div>`;
+    });
+  }
+}
+
+/* ========== ПОКУПКИ ========== */
+function showShopping() { switchTab('shopping', document.querySelectorAll('.nav-item')[4]); }
+
+function renderShopping() {
+  const listEl = document.getElementById('shoppingList');
+  const totalEl = document.getElementById('totalPrice');
+  const map = {};
+  let total = 0;
+  DAYS.forEach(day => MEAL_TYPES.forEach(meal => {
+    const rid = plan[day][meal];
+    if (!rid) return;
+    const r = RECIPES.find(x => x.id === rid);
+    if (!r) return;
+    r.ingredients.forEach(([name, pack, price, qty]) => {
+      if (!map[pack]) map[pack] = { name, needed: 0, price };
+      let mult = 1;
+      if (pack.includes('400')) mult = qty / 400;
+      else if (pack.includes('800')) mult = qty / 800;
+      else if (pack.includes('330')) mult = qty / 330;
+      else if (pack.includes('500')) mult = qty / 500;
+      else if (pack.includes('900')) mult = qty / 900;
+      else if (pack.includes('10 шт')) mult = qty / 10;
+      else mult = qty;
+      map[pack].needed += mult;
+    });
+  }));
+  if (Object.keys(map).length === 0) {
+    listEl.innerHTML = '<div class="empty">План пуст — добавь блюда</div>';
+    totalEl.textContent = '';
+    return;
+  }
+  listEl.innerHTML = '';
+  Object.entries(map).forEach(([pack, d]) => {
+    const packs = Math.ceil(d.needed);
+    const cost = packs * d.price;
+    total += cost;
+    const li = document.createElement('li');
+    li.className = 'shopping-item';
+    const id = 'sh_' + Math.random().toString(36).slice(2, 9);
+    li.innerHTML = `
+      <input type="checkbox" id="${id}" onchange="this.parentElement.classList.toggle('checked', this.checked)">
+      <label for="${id}">
+        ${d.name} <span class="shopping-qty">× ${packs} уп.</span>
+        <span class="shopping-brand">${pack} — ${d.price.toFixed(2)} ₽</span>
+      </label>`;
+    listEl.appendChild(li);
+  });
+  totalEl.textContent = `Итого: ~${Math.round(total)} ₽`;
+}
+
+/* ========== МОДАЛКИ ========== */
 function openModal(day, meal) {
-  if(navigator.vibrate) navigator.vibrate(10);
   selectedSlot = { day, meal };
   document.getElementById('modalTitle').textContent = `${day} — ${meal}`;
-  
-  const container = document.getElementById('modalRecipes');
-  container.innerHTML = RECIPES.map(r => `
+  document.getElementById('modalRecipes').innerHTML = RECIPES.map(r => `
     <div class="modal-recipe" onclick="selectRecipe('${r.id}')">
-      <div class="recipe-name" style="font-size:15px; margin-bottom:4px;">${r.name}</div>
-      <div class="recipe-desc" style="font-size:12px; margin-bottom:0;">${r.desc}</div>
+      <div style="font-size:15px; font-weight:700; margin-bottom:4px;">${r.name}</div>
+      <div style="font-size:12px; color:var(--muted);">${r.desc}</div>
     </div>
   `).join('');
-  
   document.getElementById('modal').classList.add('show');
 }
 
-function openModalForRecipe(recipeId) {
-  if(navigator.vibrate) navigator.vibrate(10);
+function addRecipeToPlan(rid) {
+  selectedSlot = null;
   document.getElementById('modalTitle').textContent = 'Куда добавить?';
-  const container = document.getElementById('modalRecipes');
-  
   let html = '';
-  DAYS.forEach(day => {
-    MEAL_TYPES.forEach(meal => {
-      html += `
-        <div class="modal-recipe" onclick="addRecipeFromLibrary('${recipeId}', '${day}', '${meal}')">
-          <div style="font-size:15px; font-weight:600;">${day} — ${meal}</div>
-        </div>
-      `;
-    });
-  });
-  container.innerHTML = html;
+  DAYS.forEach(day => MEAL_TYPES.forEach(meal => {
+    html += `<div class="modal-recipe" onclick="pickSlot('${rid}','${day}','${meal}')">
+      <div style="font-size:15px; font-weight:600;">${day} — ${meal}</div>
+    </div>`;
+  }));
+  document.getElementById('modalRecipes').innerHTML = html;
   document.getElementById('modal').classList.add('show');
 }
 
-function selectRecipe(recipeId) {
+function pickSlot(rid, day, meal) {
+  plan[day][meal] = rid;
+  savePlan();
+  closeModal();
+  switchTab('plan', document.querySelectorAll('.nav-item')[2]);
+}
+
+function selectRecipe(rid) {
   if (!selectedSlot) return;
-  const { day, meal } = selectedSlot;
-  plan[day][meal] = recipeId;
+  plan[selectedSlot.day][selectedSlot.meal] = rid;
   savePlan();
   closeModal();
-}
-
-function addRecipeFromLibrary(recipeId, day, meal) {
-  plan[day][meal] = recipeId;
-  savePlan();
-  closeModal();
-  switchTab('plan', document.querySelectorAll('.tab')[0]);
-}
-
-function removeMeal(day, meal) {
-  if(navigator.vibrate) navigator.vibrate([10, 30, 10]);
-  plan[day][meal] = null;
-  savePlan();
+  renderPlan();
 }
 
 function closeModal() {
@@ -521,89 +461,35 @@ function closeModal() {
   selectedSlot = null;
 }
 
-function updateFab() {
-  let hasMeals = false;
-  DAYS.forEach(day => {
-    MEAL_TYPES.forEach(meal => { if (plan[day][meal]) hasMeals = true; });
-  });
-  const fab = document.getElementById('fabBtn');
-  if (hasMeals) { fab.style.display = 'block'; fab.classList.add('animate-in'); } 
-  else { fab.style.display = 'none'; }
+/* ========== ПРОФИЛЬ ========== */
+function loadProfile() {
+  document.getElementById('setWeight').value = settings.weight;
+  document.getElementById('setHeight').value = settings.height;
+  document.getElementById('setAge').value = settings.age;
+  document.getElementById('setGender').value = settings.gender;
+  document.getElementById('setGoal').value = settings.goal;
 }
 
-function showShoppingList() { switchTab('shopping'); }
-
-// --- СПИСОК ПОКУПОК ---
-function renderShoppingList() {
-  const listEl = document.getElementById('shoppingList');
-  const totalEl = document.getElementById('totalPrice');
-  
-  const shoppingMap = {}; 
-  let totalPrice = 0;
-
-  DAYS.forEach(day => {
-    MEAL_TYPES.forEach(meal => {
-      const recipeId = plan[day][meal];
-      if (!recipeId) return;
-      const recipe = RECIPES.find(r => r.id === recipeId);
-      if (!recipe) return;
-
-      recipe.ingredients.forEach(([name, packName, pricePerPack, qty]) => {
-        if (!shoppingMap[packName]) shoppingMap[packName] = { name: name, neededPacks: 0, pricePerPack: pricePerPack };
-        
-        let unit = '';
-        if (packName.includes(' г') || packName.includes('г,')) unit = 'г';
-        else if (packName.includes(' шт') || packName.includes('шт')) unit = 'шт';
-        
-        let multiplier = 1;
-        if (unit === 'г' && packName.includes('400')) multiplier = qty / 400;
-        else if (unit === 'г' && packName.includes('800')) multiplier = qty / 800;
-        else if (unit === 'г' && packName.includes('330')) multiplier = qty / 330; 
-        else if (unit === 'г' && packName.includes('500')) multiplier = qty / 500; 
-        else if (unit === 'г' && packName.includes('900')) multiplier = qty / 900; 
-        else if (unit === 'шт' && packName.includes('10')) multiplier = qty / 10; 
-        else multiplier = qty; 
-        
-        shoppingMap[packName].neededPacks += multiplier;
-      });
-    });
-  });
-
-  listEl.innerHTML = '';
-  if (Object.keys(shoppingMap).length === 0) {
-    listEl.innerHTML = '<li style="color:var(--text-muted); padding:20px 0; text-align:center;">План пуст — добавь блюда!</li>';
-    totalEl.textContent = '';
-    return;
-  }
-
-  Object.entries(shoppingMap).forEach(([packName, data], index) => {
-    const packsToBuy = Math.ceil(data.neededPacks);
-    const cost = packsToBuy * data.pricePerPack;
-    totalPrice += cost;
-    
-    const li = document.createElement('li');
-    li.className = 'shopping-item animate-in';
-    li.style.animationDelay = (index * 0.02) + 's';
-    const id = 'shop_' + Math.random().toString(36).substr(2, 9);
-    
-    li.innerHTML = `
-      <input type="checkbox" id="${id}" onchange="this.parentElement.classList.toggle('checked', this.checked); if(navigator.vibrate) navigator.vibrate(5);">
-      <label for="${id}">
-        ${data.name} <span class="shopping-qty">× ${packsToBuy} уп.</span>
-        <span class="shopping-brand">${packName} — ${data.pricePerPack.toFixed(2)} ₽</span>
-      </label>
-    `;
-    listEl.appendChild(li);
-  });
-
-  totalEl.textContent = `Итого: ~${Math.round(totalPrice)} ₽`;
+function saveSettings() {
+  const w = parseFloat(document.getElementById('setWeight').value);
+  const h = parseFloat(document.getElementById('setHeight').value);
+  const a = parseInt(document.getElementById('setAge').value);
+  if (!w || !h || !a) { alert('Заполни все поля'); return; }
+  settings = { weight:w, height:h, age:a, gender:document.getElementById('setGender').value, goal:document.getElementById('setGoal').value };
+  localStorage.setItem('food_settings', JSON.stringify(settings));
+  calculateNorm();
+  renderHome();
+  alert('Сохранено');
 }
 
-// Инициализация
+/* ========== СТАРТ ========== */
+calculateNorm();
+renderHome();
+renderDiary();
 renderPlan();
-renderRecipes();
 renderFridge();
-updateFab();
+renderShopping();
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
 </script>
 </body>
 </html>
