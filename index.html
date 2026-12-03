@@ -1,4 +1,311 @@
- <script>
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Питание">
+<meta name="theme-color" content="#0f1117">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><defs><linearGradient id='g' x1='0' y1='0' x2='1' y2='1'><stop offset='0' stop-color='%237c5cff'/><stop offset='1' stop-color='%2300d4ff'/></linearGradient></defs><rect width='100' height='100' rx='22' fill='url(%23g)'/><text x='50' y='68' font-size='48' text-anchor='middle' fill='white' font-weight='bold'>🥗</text></svg>">
+<title>Питание</title>
+<style>
+  :root {
+    --bg: #0f1117;
+    --bg-grad: radial-gradient(ellipse at top, #1a1d2e 0%, #0f1117 55%);
+    --card: rgba(255,255,255,0.045);
+    --card-solid: #1a1d27;
+    --card2: rgba(255,255,255,0.07);
+    --border: rgba(255,255,255,0.08);
+    --border-strong: rgba(255,255,255,0.14);
+    --text: #f0f2f8;
+    --text-soft: #b8bdd0;
+    --muted: #7a8099;
+    --accent: #7c5cff;
+    --accent2: #00d4ff;
+    --accent-grad: linear-gradient(135deg, #7c5cff 0%, #00d4ff 100%);
+    --accent-soft: rgba(124,92,255,0.16);
+    --success: #34e0a1;
+    --success-soft: rgba(52,224,161,0.14);
+    --danger: #ff6b8a;
+    --danger-soft: rgba(255,107,138,0.14);
+    --warning: #ffc857;
+    --warning-soft: rgba(255,200,87,0.14);
+    --protein: #5ec8ff;
+    --fat: #b39dff;
+    --carb: #34e0a1;
+    --radius: 20px;
+    --radius-sm: 14px;
+    --shadow: 0 8px 32px rgba(0,0,0,0.35);
+    --shadow-glow: 0 8px 40px rgba(124,92,255,0.25);
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; margin: 0; padding: 0; }
+  html, body { height: 100%; overscroll-behavior: none; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', system-ui, sans-serif;
+    background: var(--bg); background-image: var(--bg-grad); background-attachment: fixed;
+    color: var(--text); padding: 20px; padding-bottom: 110px; min-height: 100vh;
+    -webkit-font-smoothing: antialiased; letter-spacing: 0.1px;
+    -webkit-user-select: none; user-select: none;
+  }
+  h1 { font-size: 28px; font-weight: 700; letter-spacing: -0.6px; margin-bottom: 4px; background: var(--accent-grad); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; display: inline-block; }
+  .subtitle { color: var(--muted); font-size: 13px; margin-bottom: 22px; }
+  .card { background: var(--card); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); border-radius: var(--radius); padding: 18px; margin-bottom: 14px; border: 1px solid var(--border); box-shadow: var(--shadow); }
+  .card-title { font-size: 15px; font-weight: 700; margin-bottom: 12px; color: var(--text-soft); }
+
+  .hero-card { background: linear-gradient(135deg, rgba(124,92,255,0.18) 0%, rgba(0,212,255,0.10) 100%); border: 1px solid rgba(124,92,255,0.35); box-shadow: var(--shadow-glow); }
+  .hero-label { color: var(--text-soft); font-size: 11px; text-transform: uppercase; letter-spacing: 1px; font-weight: 600; }
+  .hero-amount { font-size: 40px; font-weight: 800; margin: 8px 0 4px; color: var(--text); letter-spacing: -1.5px; text-shadow: 0 2px 20px rgba(124,92,255,0.4); }
+  .hero-sub { color: var(--muted); font-size: 12px; }
+
+  .norms-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 14px; }
+  .norm-cell { text-align: center; background: rgba(0,0,0,0.2); border-radius: var(--radius-sm); padding: 10px 4px; border: 1px solid var(--border); }
+  .norm-cell .nl { font-size: 10px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.5px; font-weight: 600; }
+  .norm-cell .nv { font-size: 17px; font-weight: 800; margin-top: 3px; }
+  .norm-cell.cal .nv { color: var(--warning); }
+  .norm-cell.p .nv { color: var(--protein); }
+  .norm-cell.f .nv { color: var(--fat); }
+  .norm-cell.c .nv { color: var(--carb); }
+
+  .progress-row { margin-bottom: 12px; }
+  .progress-row:last-child { margin-bottom: 0; }
+  .progress-head { display: flex; justify-content: space-between; font-size: 12px; margin-bottom: 6px; font-weight: 600; }
+  .progress-head .plabel { color: var(--text-soft); }
+  .progress-head .pval { color: var(--text); }
+  .progress-head .pval.over { color: var(--danger); }
+  .progress-head .pval.ok { color: var(--success); }
+  .progress-bar-bg { height: 10px; background: rgba(0,0,0,0.3); border-radius: 6px; overflow: hidden; }
+  .progress-bar { height: 100%; border-radius: 6px; transition: width 0.4s ease; }
+  .progress-bar.cal { background: linear-gradient(90deg, #ffc857, #ff9a6b); }
+  .progress-bar.protein { background: linear-gradient(90deg, #5ec8ff, #7c5cff); }
+  .progress-bar.fat { background: linear-gradient(90deg, #b39dff, #7c5cff); }
+  .progress-bar.carb { background: linear-gradient(90deg, #34e0a1, #5ec8ff); }
+  .progress-bar.over { background: linear-gradient(90deg, #ff6b8a, #ff9a6b); }
+
+  input, select { width: 100%; padding: 14px; font-size: 15px; border-radius: var(--radius-sm); border: 1px solid var(--border); background: rgba(0,0,0,0.25); color: var(--text); margin-bottom: 10px; transition: all 0.2s; -webkit-user-select: text; user-select: text; }
+  input::placeholder { color: #5a6077; }
+  input:focus, select:focus { outline: none; border-color: var(--accent); background: rgba(0,0,0,0.35); box-shadow: 0 0 0 3px var(--accent-soft); }
+
+  .btn { width: 100%; padding: 15px; font-size: 15px; border-radius: var(--radius-sm); border: none; font-weight: 700; cursor: pointer; transition: all 0.2s; }
+  .btn-green { background: var(--accent-grad); color: #fff; box-shadow: 0 4px 20px rgba(124,92,255,0.35); }
+  .btn-green:active { transform: scale(0.98); box-shadow: 0 2px 10px rgba(124,92,255,0.25); }
+  .btn-outline { background: transparent; border: 1px solid var(--border-strong); color: var(--text-soft); }
+  .btn-outline:active { background: var(--card2); }
+
+  .tabs { display: flex; gap: 6px; margin-bottom: 16px; background: var(--card); padding: 5px; border-radius: var(--radius-sm); border: 1px solid var(--border); }
+  .tab { flex: 1; padding: 10px; border-radius: 10px; border: none; background: transparent; color: var(--muted); font-size: 13px; font-weight: 600; cursor: pointer; transition: all 0.2s; }
+  .tab.active { background: var(--accent-grad); color: #fff; box-shadow: 0 2px 12px rgba(124,92,255,0.35); }
+
+  .bottom-nav { position: fixed; bottom: 0; left: 0; right: 0; background: rgba(15,17,23,0.85); backdrop-filter: blur(24px); -webkit-backdrop-filter: blur(24px); display: flex; padding: 10px 0; padding-bottom: max(10px, env(safe-area-inset-bottom)); border-top: 1px solid var(--border-strong); z-index: 100; }
+  .nav-item { flex: 1; text-align: center; font-size: 9px; color: var(--muted); cursor: pointer; font-weight: 600; letter-spacing: 0.2px; transition: color 0.2s; }
+  .nav-item.active { color: var(--accent2); }
+  .nav-icon { font-size: 20px; display: block; margin-bottom: 3px; transition: transform 0.2s; }
+  .nav-item.active .nav-icon { transform: scale(1.15); }
+
+  .section { display: none; }
+  .section.active { display: block; animation: fadeIn 0.3s ease; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+  .empty { text-align: center; color: var(--muted); padding: 40px 0; font-size: 14px; }
+
+  .eaten-item { display: flex; justify-content: space-between; align-items: center; padding: 12px 0; border-bottom: 1px solid var(--border); }
+  .eaten-item:last-child { border-bottom: none; }
+  .eaten-left { flex: 1; }
+  .eaten-name { font-size: 14px; font-weight: 600; }
+  .eaten-macros { font-size: 11px; color: var(--muted); margin-top: 3px; }
+  .eaten-right { display: flex; align-items: center; gap: 8px; }
+  .eaten-cal { font-size: 14px; font-weight: 700; color: var(--warning); }
+  .del-btn { background: var(--danger-soft); border: none; color: var(--danger); width: 30px; height: 30px; border-radius: 10px; font-size: 14px; cursor: pointer; }
+  .del-btn:active { background: rgba(255,107,138,0.25); }
+
+  .advice-item { font-size: 13px; line-height: 1.55; color: var(--text-soft); padding: 10px 0; border-bottom: 1px solid var(--border); }
+  .advice-item:last-child { border-bottom: none; }
+  .advice-item b { color: var(--text); font-weight: 700; }
+
+  .recipe-card { background: var(--card); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); border-radius: var(--radius); padding: 16px; margin-bottom: 12px; border: 1px solid var(--border); cursor: pointer; transition: all 0.2s; }
+  .recipe-card:active { transform: scale(0.98); background: rgba(255,255,255,0.07); }
+  .recipe-name { font-size: 16px; font-weight: 700; margin-bottom: 6px; }
+  .recipe-desc { font-size: 12.5px; color: var(--muted); margin-bottom: 10px; line-height: 1.5; }
+  .recipe-meta { display: flex; justify-content: space-between; font-size: 12px; font-weight: 600; }
+  .recipe-macros { color: var(--success); }
+  .recipe-price { color: var(--warning); }
+
+  .badge-can { background: var(--success-soft); color: var(--success); padding: 4px 10px; border-radius: 8px; font-size: 11px; font-weight: 700; display: inline-block; margin-bottom: 8px; }
+  .badge-need { background: var(--warning-soft); color: var(--warning); padding: 4px 10px; border-radius: 8px; font-size: 11px; font-weight: 700; display: inline-block; margin-bottom: 8px; }
+
+  .day-row { margin-bottom: 16px; }
+  .day-title { font-size: 12px; color: var(--muted); margin-bottom: 8px; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; padding-left: 4px; }
+  .day-slots { display: flex; flex-direction: column; gap: 8px; }
+  .slot { background: rgba(255,255,255,0.04); border-radius: var(--radius-sm); padding: 14px 16px; display: flex; justify-content: space-between; align-items: center; cursor: pointer; border: 1px solid transparent; transition: all 0.2s; }
+  .slot:active { transform: scale(0.97); background: rgba(255,255,255,0.08); }
+  .slot.empty { border: 1px dashed rgba(255,255,255,0.15); color: var(--muted); background: transparent; }
+  .slot .meal-type { font-size: 11px; color: var(--muted); margin-bottom: 4px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; }
+  .slot .meal-name { font-size: 15px; font-weight: 600; color: var(--text); }
+  .slot.empty .meal-name { color: var(--muted); font-weight: 500; }
+  .meal-remove { color: var(--danger); font-size: 18px; padding: 4px 8px; border-radius: 8px; background: var(--danger-soft); }
+
+  .fridge-input-wrap { display: flex; gap: 8px; margin-bottom: 16px; }
+  .fridge-input-wrap input { margin-bottom: 0; }
+  .fridge-input-wrap button { padding: 0 20px; border-radius: var(--radius-sm); border: none; background: var(--accent-grad); color: #fff; font-weight: 700; cursor: pointer; white-space: nowrap; }
+  .ingredient-chips { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+  .chip { background: var(--accent-soft); color: var(--accent2); padding: 8px 12px; border-radius: 20px; font-size: 14px; font-weight: 600; display: flex; align-items: center; gap: 6px; border: 1px solid rgba(124,92,255,0.3); }
+  .chip span { cursor: pointer; font-size: 16px; opacity: 0.7; }
+
+  .shopping-list { list-style: none; }
+  .shopping-item { display: flex; align-items: flex-start; padding: 14px 0; border-bottom: 1px solid var(--border); gap: 12px; }
+  .shopping-item:last-child { border-bottom: none; }
+  .shopping-item input[type="checkbox"] { width: 24px; height: 24px; accent-color: var(--accent); cursor: pointer; margin-top: 2px; border-radius: 6px; }
+  .shopping-item label { flex: 1; font-size: 15px; cursor: pointer; line-height: 1.4; font-weight: 500; }
+  .shopping-item.checked label { text-decoration: line-through; color: var(--muted); }
+  .shopping-brand { font-size: 11px; color: var(--muted); display: block; margin-top: 4px; font-weight: 400; }
+  .shopping-qty { font-size: 13px; color: var(--warning); margin-left: 6px; font-weight: 700; }
+  .total-price { margin-top: 20px; text-align: right; font-size: 18px; font-weight: 800; color: var(--warning); padding-top: 16px; border-top: 1px solid var(--border-strong); }
+
+  .modal-bg { position: fixed; inset: 0; background: rgba(5,6,10,0.75); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); display: none; align-items: flex-end; z-index: 200; opacity: 0; transition: opacity 0.25s ease; }
+  .modal-bg.show { display: flex; opacity: 1; }
+  .modal { background: var(--card-solid); width: 100%; border-radius: 24px 24px 0 0; padding: 24px 16px calc(24px + env(safe-area-inset-bottom)); max-height: 85vh; overflow-y: auto; animation: slideUp 0.3s cubic-bezier(0.2, 0.9, 0.3, 1); border-top: 1px solid var(--border-strong); }
+  @keyframes slideUp { from { transform: translateY(100%); } to { transform: translateY(0); } }
+  .modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
+  .modal-header h2 { font-size: 20px; font-weight: 700; }
+  .close-btn { background: rgba(255,255,255,0.08); border: none; color: #fff; width: 36px; height: 36px; border-radius: 50%; font-size: 16px; cursor: pointer; display: flex; align-items: center; justify-content: center; }
+  .modal-recipe { padding: 16px; border-bottom: 1px solid var(--border); cursor: pointer; border-radius: 12px; transition: background 0.2s; }
+  .modal-recipe:last-child { border-bottom: none; }
+  .modal-recipe:active { background: rgba(255,255,255,0.05); }
+
+  .settings-field { margin-bottom: 12px; }
+  .settings-field label { font-size: 12px; color: var(--muted); display: block; margin-bottom: 6px; font-weight: 600; }
+</style>
+</head>
+<body>
+
+<div id="section-home" class="section active">
+  <h1>Питание</h1>
+  <p class="subtitle">КБЖУ, дневник и планировщик</p>
+
+  <div class="card hero-card">
+    <div class="hero-label">Съедено сегодня</div>
+    <div class="hero-amount" id="heroCal">0 <span style="font-size:18px; color:var(--muted); font-weight:600;">ккал</span></div>
+    <div class="hero-sub" id="heroSub">Норма: — ккал</div>
+    <div class="norms-grid">
+      <div class="norm-cell p"><div class="nl">Белки</div><div class="nv" id="heroP">0</div></div>
+      <div class="norm-cell f"><div class="nl">Жиры</div><div class="nv" id="heroF">0</div></div>
+      <div class="norm-cell c"><div class="nl">Углев.</div><div class="nv" id="heroC">0</div></div>
+      <div class="norm-cell cal"><div class="nl">Осталось</div><div class="nv" id="heroLeft">0</div></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">Прогресс за день</div>
+    <div class="progress-row">
+      <div class="progress-head"><span class="plabel">Калории</span><span class="pval" id="progCal">0 / —</span></div>
+      <div class="progress-bar-bg"><div class="progress-bar cal" id="barCal" style="width:0%"></div></div>
+    </div>
+    <div class="progress-row">
+      <div class="progress-head"><span class="plabel">Белки</span><span class="pval" id="progProtein">0 / — г</span></div>
+      <div class="progress-bar-bg"><div class="progress-bar protein" id="barProtein" style="width:0%"></div></div>
+    </div>
+    <div class="progress-row">
+      <div class="progress-head"><span class="plabel">Жиры</span><span class="pval" id="progFat">0 / — г</span></div>
+      <div class="progress-bar-bg"><div class="progress-bar fat" id="barFat" style="width:0%"></div></div>
+    </div>
+    <div class="progress-row">
+      <div class="progress-head"><span class="plabel">Углеводы</span><span class="pval" id="progCarb">0 / — г</span></div>
+      <div class="progress-bar-bg"><div class="progress-bar carb" id="barCarb" style="width:0%"></div></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">💡 Советы</div>
+    <div id="adviceList"><div class="advice-item">Добавь еду, чтобы получить советы</div></div>
+  </div>
+</div>
+
+<div id="section-diary" class="section">
+  <h1>Дневник</h1>
+  <p class="subtitle">Что съел сегодня</p>
+
+  <div class="card">
+    <input type="text" id="foodInput" placeholder="Например: макароны с сосисками" onkeydown="if(event.key==='Enter')addFood()">
+    <button class="btn btn-green" onclick="addFood()">Добавить</button>
+    <div style="font-size:11px; color:var(--muted); margin-top:10px; text-align:center; line-height:1.5;">Можно писать без граммов — подставлю среднюю порцию. Или укажи штуки: «2 яйца». Или граммы: «рис 200 г».</div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">Съедено сегодня</div>
+    <div id="eatenList"><div class="empty">Пока пусто</div></div>
+  </div>
+</div>
+
+<div id="section-plan" class="section">
+  <h1>План</h1>
+  <p class="subtitle">Меню на неделю</p>
+  <div id="weeklyPlan"></div>
+  <button class="btn btn-green" style="margin-top:8px;" onclick="showShopping()">🛒 Список покупок</button>
+</div>
+
+<div id="section-fridge" class="section">
+  <h1>Холодильник</h1>
+  <p class="subtitle">Что есть дома — подберу рецепты</p>
+  <div class="card">
+    <div class="fridge-input-wrap">
+      <input type="text" id="fridgeInput" placeholder="яйца, макароны, сосиски" onkeydown="if(event.key==='Enter')addFridgeItem()">
+      <button onclick="addFridgeItem()">+</button>
+    </div>
+    <div class="ingredient-chips" id="fridgeChips"></div>
+  </div>
+  <div id="fridgeRecipes"></div>
+</div>
+
+<div id="section-shopping" class="section">
+  <h1>Покупки</h1>
+  <p class="subtitle">Список по плану недели</p>
+  <div class="card">
+    <ul class="shopping-list" id="shoppingList"></ul>
+    <div class="total-price" id="totalPrice"></div>
+  </div>
+</div>
+
+<div id="section-profile" class="section">
+  <h1>Профиль</h1>
+  <p class="subtitle">Настройки нормы КБЖУ</p>
+  <div class="card">
+    <div class="settings-field"><label>Вес (кг)</label><input type="number" id="setWeight" value="70"></div>
+    <div class="settings-field"><label>Рост (см)</label><input type="number" id="setHeight" value="175"></div>
+    <div class="settings-field"><label>Возраст</label><input type="number" id="setAge" value="25"></div>
+    <div class="settings-field"><label>Пол</label>
+      <select id="setGender"><option value="male">Мужской</option><option value="female">Женский</option></select>
+    </div>
+    <div class="settings-field"><label>Цель</label>
+      <select id="setGoal">
+        <option value="lose">Похудеть (−20%)</option>
+        <option value="maintain" selected>Поддерживать</option>
+        <option value="gain">Набрать (+15%)</option>
+      </select>
+    </div>
+    <button class="btn btn-green" onclick="saveSettings()">Сохранить</button>
+  </div>
+</div>
+
+<div class="modal-bg" id="modal" onclick="if(event.target===this)closeModal()">
+  <div class="modal">
+    <div class="modal-header">
+      <h2 id="modalTitle">Выбери блюдо</h2>
+      <button class="close-btn" onclick="closeModal()">✕</button>
+    </div>
+    <div id="modalRecipes"></div>
+  </div>
+</div>
+
+<div class="bottom-nav">
+  <div class="nav-item active" onclick="switchTab('home', this)"><span class="nav-icon">◐</span>Главная</div>
+  <div class="nav-item" onclick="switchTab('diary', this)"><span class="nav-icon">✎</span>Дневник</div>
+  <div class="nav-item" onclick="switchTab('plan', this)"><span class="nav-icon">▦</span>План</div>
+  <div class="nav-item" onclick="switchTab('fridge', this)"><span class="nav-icon">▣</span>Холод.</div>
+  <div class="nav-item" onclick="switchTab('shopping', this)"><span class="nav-icon">🛒</span>Покупки</div>
+  <div class="nav-item" onclick="switchTab('profile', this)"><span class="nav-icon">⚙</span>Профиль</div>
+</div>
+
+<script>
 /* ========== БАЗА ПРОДУКТОВ ========== */
 const FOOD_DB = {
   'гречка': { cal: 110, p: 4, f: 1, c: 20, price: 12, defaultWeight: 200 },
@@ -92,7 +399,6 @@ const RECIPES = [
 const DAYS = ['Понедельник','Вторник','Среда','Четверг','Пятница','Суббота','Воскресенье'];
 const MEAL_TYPES = ['Завтрак','Обед','Ужин'];
 
-/* ========== СОСТОЯНИЕ ========== */
 let settings = JSON.parse(localStorage.getItem('food_settings')) || { weight:70, height:175, age:25, gender:'male', goal:'maintain' };
 let todayFood = JSON.parse(localStorage.getItem('food_today')) || [];
 let todayDate = new Date().toISOString().split('T')[0];
@@ -108,7 +414,6 @@ DAYS.forEach(day => { if (!plan[day]) plan[day] = { 'Завтрак':null, 'Об
 
 const fmt = n => new Intl.NumberFormat('ru-RU').format(Math.round(n));
 
-/* ========== НАВИГАЦИЯ ========== */
 function switchTab(tab, el) {
   document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
   document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
@@ -122,7 +427,6 @@ function switchTab(tab, el) {
   if (tab === 'profile') loadProfile();
 }
 
-/* ========== НОРМА КБЖУ ========== */
 function calculateNorm() {
   const { weight, height, age, gender, goal } = settings;
   let bmr = 10*weight + 6.25*height - 5*age + (gender === 'male' ? 5 : -161);
@@ -135,7 +439,6 @@ function calculateNorm() {
   norm.c = Math.round((norm.cal * 0.45) / 4);
 }
 
-/* ========== ПАРСЕР ЕДЫ ========== */
 function parseFoodInput(text) {
   let lower = text.toLowerCase();
   let globalGrams = null, quantity = null;
@@ -218,7 +521,6 @@ function deleteFood(i) {
 
 function saveFood() { localStorage.setItem('food_today', JSON.stringify(todayFood)); }
 
-/* ========== ГЛАВНАЯ ========== */
 function renderHome() {
   let cal=0,p=0,f=0,c=0;
   todayFood.forEach(it => { cal+=it.cal; p+=it.p; f+=it.f; c+=it.c; });
@@ -239,12 +541,12 @@ function renderHome() {
 
 function updateBar(key, val, max, cls) {
   const pct = Math.min(100, Math.round((val / (max || 1)) * 100));
-  document.getElementById('prog' + key).textContent = `${Math.round(val)} / ${max}${cls === 'cal' ? '' : ' г'}`;
+  const lbl = document.getElementById('prog' + key);
+  lbl.textContent = `${Math.round(val)} / ${max}${cls === 'cal' ? '' : ' г'}`;
+  lbl.className = 'pval' + (val > max ? ' over' : (val >= max * 0.8 ? ' ok' : ''));
   const bar = document.getElementById('bar' + key);
   bar.style.width = pct + '%';
   bar.className = `progress-bar ${cls}` + (val > max ? ' over' : '');
-  const lbl = document.getElementById('prog' + key);
-  lbl.className = 'pval' + (val > max ? ' over' : (val >= max * 0.8 ? ' ok' : ''));
 }
 
 function renderAdvice(cal, p, f, c) {
@@ -262,7 +564,6 @@ function renderAdvice(cal, p, f, c) {
   list.innerHTML = tips.map(t => `<div class="advice-item">${t}</div>`).join('');
 }
 
-/* ========== ДНЕВНИК ========== */
 function renderDiary() {
   const list = document.getElementById('eatenList');
   if (todayFood.length === 0) { list.innerHTML = '<div class="empty">Пока пусто</div>'; return; }
@@ -280,7 +581,6 @@ function renderDiary() {
   `).join('');
 }
 
-/* ========== ПЛАН ========== */
 function savePlan() { localStorage.setItem('menu_plan', JSON.stringify(plan)); }
 function saveFridge() { localStorage.setItem('menu_fridge', JSON.stringify(fridge)); }
 
@@ -314,7 +614,6 @@ function renderPlan() {
 
 function removeMeal(day, meal) { plan[day][meal] = null; savePlan(); renderPlan(); }
 
-/* ========== ХОЛОДИЛЬНИК ========== */
 function addFridgeItem() {
   const inp = document.getElementById('fridgeInput');
   const txt = inp.value.trim().toLowerCase();
@@ -365,7 +664,6 @@ function renderFridge() {
   }
 }
 
-/* ========== ПОКУПКИ ========== */
 function showShopping() { switchTab('shopping', document.querySelectorAll('.nav-item')[4]); }
 
 function renderShopping() {
@@ -415,7 +713,6 @@ function renderShopping() {
   totalEl.textContent = `Итого: ~${Math.round(total)} ₽`;
 }
 
-/* ========== МОДАЛКИ ========== */
 function openModal(day, meal) {
   selectedSlot = { day, meal };
   document.getElementById('modalTitle').textContent = `${day} — ${meal}`;
@@ -461,7 +758,6 @@ function closeModal() {
   selectedSlot = null;
 }
 
-/* ========== ПРОФИЛЬ ========== */
 function loadProfile() {
   document.getElementById('setWeight').value = settings.weight;
   document.getElementById('setHeight').value = settings.height;
@@ -482,7 +778,6 @@ function saveSettings() {
   alert('Сохранено');
 }
 
-/* ========== СТАРТ ========== */
 calculateNorm();
 renderHome();
 renderDiary();
